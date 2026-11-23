@@ -43,8 +43,11 @@ async function testPublicCitiesStore() {
             slug: "mumbai",
             state: "Maharashtra",
             country: "India",
-            activeHostelsCount: 3,
-            count: 3,
+            hostels: [
+              { name: "Aurus Heritage", slug: "aurus-heritage" },
+              { name: "Aurus Residency", slug: "aurus-residency" },
+              { name: "Aurus Heights", slug: "aurus-heights" },
+            ],
             sortOrder: 1,
             isActive: true,
           },
@@ -56,8 +59,7 @@ async function testPublicCitiesStore() {
             slug: "pune",
             state: "Maharashtra",
             country: "India",
-            activeHostelsCount: 0,
-            count: 0,
+            hostels: [],
             sortOrder: 2,
             isActive: true,
           },
@@ -82,20 +84,18 @@ async function testPublicCitiesStore() {
   console.log("   Fetched cities count:", stateAfterFetch.publicCities.length);
   console.log("   First city:", {
     name: stateAfterFetch.publicCities[0]?.name,
-    activeHostelsCount: stateAfterFetch.publicCities[0]?.activeHostelsCount,
-    count: stateAfterFetch.publicCities[0]?.count,
+    hostels: stateAfterFetch.publicCities[0]?.hostels,
   });
   console.log("   Second city:", {
     name: stateAfterFetch.publicCities[1]?.name,
-    activeHostelsCount: stateAfterFetch.publicCities[1]?.activeHostelsCount,
-    count: stateAfterFetch.publicCities[1]?.count,
+    hostels: stateAfterFetch.publicCities[1]?.hostels,
   });
 
   console.assert(stateAfterFetch.publicCities.length === 2, "Expected 2 cities in store");
-  console.assert(stateAfterFetch.publicCities[0]?.activeHostelsCount === 3, "Expected activeHostelsCount to be 3");
-  console.assert(stateAfterFetch.publicCities[1]?.activeHostelsCount === 0, "Expected activeHostelsCount to be 0");
+  console.assert(stateAfterFetch.publicCities[0]?.hostels?.length === 3, "Expected 3 hostels in city 0");
+  console.assert(stateAfterFetch.publicCities[1]?.hostels?.length === 0, "Expected 0 hostels in city 1");
   console.assert(stateAfterFetch.isLoadingPublicCities === false, "isLoadingPublicCities should be false");
-  console.log("   Store state and activeHostelsCount verified.\n");
+  console.log("   Store state and hostels array verified.\n");
 
   // 4. Error handling
   console.log("4. Testing error handling resilience...");
@@ -116,23 +116,36 @@ async function testPublicCitiesStore() {
   console.assert(useMasterStore.getState().publicCitiesError === null, "clearErrors should clear publicCitiesError");
   console.log("   clearErrors() cleared publicCitiesError.\n");
 
-  // 6. Test Live DB aggregation for active hostels count
-  console.log("6. Testing live database aggregation for city activeHostelsCount...");
+  // 6. Test Live DB query for active hostels per city
+  console.log("6. Testing live database query for city active hostel lists...");
   await connectToDatabase();
   const cities = await City.find({ isActive: true }).lean();
-  const counts = await Hostel.aggregate([
-    { $match: { isActive: true } },
-    { $group: { _id: "$location.city", count: { $sum: 1 } } },
-  ]);
-  const countMap = new Map<string, number>();
-  counts.forEach((item) => {
-    if (item._id) countMap.set(item._id.toString(), item.count);
+  const cityIds = cities.map((c) => c._id);
+  const hostels = await Hostel.find({
+    "location.city": { $in: cityIds },
+    isActive: true,
+  })
+    .select("title slug location.city")
+    .sort({ title: 1 })
+    .lean();
+
+  const hostelMap = new Map<string, { name: string; slug: string }[]>();
+  hostels.forEach((h: any) => {
+    const cityId = h.location?.city ? String(h.location.city) : "";
+    if (cityId) {
+      const list = hostelMap.get(cityId) || [];
+      list.push({
+        name: (h.title || h.name || "").trim(),
+        slug: (h.slug || "").trim(),
+      });
+      hostelMap.set(cityId, list);
+    }
   });
 
   console.log("   Live database cities found:", cities.length);
   cities.forEach((c) => {
-    const hostelCount = countMap.get(c._id.toString()) || 0;
-    console.log(`   - City: ${c.city} (${c.slug}) -> activeHostelsCount: ${hostelCount}`);
+    const cityHostels = hostelMap.get(c._id.toString()) || [];
+    console.log(`   - City: ${c.city} (${c.slug}) -> active hostels: ${cityHostels.length}`);
   });
 
   console.log("\n=== ALL PUBLIC CITIES STORE TESTS PASSED ===");

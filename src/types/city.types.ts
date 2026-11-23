@@ -51,11 +51,18 @@ export interface PaginatedCitiesResult {
   pagination: PaginationMeta;
 }
 
+export interface PublicCityHostelSummary {
+  name: string;
+  slug: string;
+}
+
 export interface PublicCity extends SafeCity {
   _id?: string;
   name?: string;
-  activeHostelsCount: number;
-  count: number;
+  hostels: {
+    name: string;
+    slug: string;
+  }[];
 }
 
 export interface PublicCityQueryParams {

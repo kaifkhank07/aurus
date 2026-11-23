@@ -487,28 +487,42 @@ export async function listPublic(request: NextRequest): Promise<NextResponse> {
       ];
     }
 
-    const [cities, counts] = await Promise.all([
-      City.find(filter)
-        .sort({ sortOrder: 1, city: 1 })
-        .lean<ICityDocument[]>(),
-      Hostel.aggregate([
-        { $match: { isActive: true } },
-        { $group: { _id: "$location.city", count: { $sum: 1 } } },
-      ]),
-    ]);
+    const cities = await City.find(filter)
+      .sort({ sortOrder: 1, city: 1 })
+      .lean<ICityDocument[]>();
 
-    const countMap = new Map<string, number>();
-    counts.forEach((item: { _id: unknown; count: number }) => {
-      if (item._id) {
-        countMap.set(String(item._id), item.count);
+    const cityIds = cities.map((c) => c._id);
+
+    // Fetch active hostels for the retrieved cities, selecting only required fields (title, slug, location.city)
+    const hostels = cityIds.length > 0
+      ? await Hostel.find({
+          "location.city": { $in: cityIds },
+          isActive: true,
+        })
+          .select("title slug location.city")
+          .sort({ title: 1 })
+          .lean()
+      : [];
+
+    const hostelMap = new Map<string, { name: string; slug: string }[]>();
+    hostels.forEach((h: any) => {
+      const cityId = h.location?.city ? String(h.location.city) : "";
+      if (cityId) {
+        const list = hostelMap.get(cityId) || [];
+        list.push({
+          name: (h.title || h.name || "").trim(),
+          slug: (h.slug || "").trim(),
+        });
+        hostelMap.set(cityId, list);
       }
     });
 
     let items: PublicCity[] = cities.map((c) => {
-      const hostelCount = countMap.get(c._id.toString()) || 0;
+      const cityId = c._id.toString();
+      const cityHostels = hostelMap.get(cityId) || [];
       return {
-        id: c._id.toString(),
-        _id: c._id.toString(),
+        id: cityId,
+        _id: cityId,
         country: c.country,
         state: c.state,
         city: c.city,
@@ -522,8 +536,7 @@ export async function listPublic(request: NextRequest): Promise<NextResponse> {
           : undefined,
         sortOrder: c.sortOrder ?? 0,
         isActive: c.isActive ?? true,
-        activeHostelsCount: hostelCount,
-        count: hostelCount,
+        hostels: cityHostels,
         metadata: c.metadata
           ? {
               title: c.metadata.title,
@@ -537,7 +550,7 @@ export async function listPublic(request: NextRequest): Promise<NextResponse> {
     });
 
     if (hasHostels) {
-      items = items.filter((c) => c.activeHostelsCount > 0);
+      items = items.filter((c) => c.hostels.length > 0);
     }
 
     return apiSuccess(items, "Public cities retrieved successfully.");

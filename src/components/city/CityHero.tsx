@@ -41,7 +41,11 @@ export function CityHero({
     ? targetSlug.charAt(0).toUpperCase() + targetSlug.slice(1).replace(/-/g, " ")
     : "City";
   const cityName = activeCity?.name || activeCity?.city || cityNameProp || fallbackName;
-  const chapterCount = activeCity?.count ?? activeCity?.activeHostelsCount ?? 0;
+  const chapterCount =
+    activeCity?.hostels?.length ??
+    (activeCity as unknown as { count?: number; activeHostelsCount?: number })?.count ??
+    (activeCity as unknown as { count?: number; activeHostelsCount?: number })?.activeHostelsCount ??
+    0;
 
   return (
     <section className="pt-8 sm:pt-12 lg:pt-16 pb-4 sm:pb-6">

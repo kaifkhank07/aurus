@@ -66,7 +66,7 @@ function handleError(error: unknown, operation = "general"): NextResponse {
 /**
  * Normalizes a raw Mongoose City doc into PublicCity format (matches [citySlug]/page.tsx).
  */
-function formatPublicCity(cityDoc: any, activeHostelsCount = 0): PublicCity {
+function formatPublicCity(cityDoc: any, hostels: { name: string; slug: string }[] = []): PublicCity {
   const cityId = cityDoc._id ? cityDoc._id.toString() : cityDoc.id || "";
   return {
     id: cityId,
@@ -84,8 +84,7 @@ function formatPublicCity(cityDoc: any, activeHostelsCount = 0): PublicCity {
       : cityDoc.image,
     sortOrder: cityDoc.sortOrder ?? 0,
     isActive: cityDoc.isActive ?? true,
-    activeHostelsCount,
-    count: activeHostelsCount,
+    hostels,
     metadata: cityDoc.metadata
       ? {
           title: cityDoc.metadata.title,
@@ -193,12 +192,11 @@ export async function listCitiesWithHostels(request: NextRequest): Promise<NextR
     });
 
     let items = cities.map((c) => {
-      const count = countMap.get(c._id.toString()) || 0;
-      return formatPublicCity(c, count);
+      return formatPublicCity(c);
     });
 
     if (queryParams.hasHostels) {
-      items = items.filter((c) => c.activeHostelsCount > 0);
+      items = items.filter((c) => (countMap.get(c.id) || 0) > 0);
     }
 
     // Optionally include active hostels for each city
@@ -278,7 +276,10 @@ export async function getCityWithHostels(
       .sort({ createdAt: -1 })
       .lean();
 
-    const city: PublicCity = formatPublicCity(cityDoc, rawResidences.length);
+    const city: PublicCity = formatPublicCity(
+      cityDoc,
+      rawResidences.map((h: any) => ({ name: h.title, slug: h.slug }))
+    );
     const hostels: SafeHostel[] = rawResidences.map(formatSafeHostel);
 
     const result: CitySeoCityDetails = {
@@ -336,7 +337,7 @@ export async function getHostelsForCity(
 
         if (!occDoc) {
           const emptyResult: CitySeoPaginatedHostels = {
-            city: formatPublicCity(cityDoc, 0),
+            city: formatPublicCity(cityDoc),
             items: [],
             total: 0,
             page: query.page,
@@ -371,7 +372,7 @@ export async function getHostelsForCity(
 
       if (!locDoc) {
         const emptyResult: CitySeoPaginatedHostels = {
-          city: formatPublicCity(cityDoc, 0),
+          city: formatPublicCity(cityDoc),
           items: [],
           total: 0,
           page: query.page,
@@ -405,7 +406,7 @@ export async function getHostelsForCity(
 
       if (!instDoc) {
         const emptyResult: CitySeoPaginatedHostels = {
-          city: formatPublicCity(cityDoc, 0),
+          city: formatPublicCity(cityDoc),
           items: [],
           total: 0,
           page: query.page,
@@ -508,7 +509,7 @@ export async function getHostelsForCity(
     const items: SafeHostel[] = docs.map(formatSafeHostel);
 
     const result: CitySeoPaginatedHostels = {
-      city: formatPublicCity(cityDoc, total),
+      city: formatPublicCity(cityDoc),
       items,
       total,
       page: query.page,

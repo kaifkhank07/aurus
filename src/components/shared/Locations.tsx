@@ -6,6 +6,7 @@ import { locations } from "@/data/shared";
 import { Container, Eyebrow, Figure } from "@/components/ui/Primitives";
 import { Heading } from "../utils/Heading";
 import useMasterStore from "@/store/useMasterStore";
+import Link from "next/link";
 
 interface LocationProps {
   showHeading?: boolean;
@@ -126,7 +127,9 @@ export function Locations({ showHeading = false }: LocationProps) {
             <ul>
               {publicCities.map((city, index) => {
                 const isSelected = selectedIndex === index;
-                const isComingSoon = city.activeHostelsCount < 1;
+                const hostelCount = city.hostels?.length ?? 0;
+                const isComingSoon = hostelCount < 1;
+                const actionHref = `/hostels/${city.slug}`;
 
                 return (
                   <li key={city.id ?? city._id ?? city.name}>
@@ -152,18 +155,27 @@ export function Locations({ showHeading = false }: LocationProps) {
                         {city.name}
                       </span>
 
-                      <span
-                        className={`shrink-0 font-mono uppercase text-[clamp(11px,0.7292vw,14px)] leading-[1.7857] tracking-[2px] transition-colors duration-300 ${isComingSoon
-                          ? "text-muted/50"
-                          : isSelected
-                            ? "text-ink font-medium"
-                            : "text-muted group-hover:text-ink"
-                          }`}
-                      >
-                        {city.activeHostelsCount > 0
-                          ? `${city.activeHostelsCount} Residences`
-                          : "Comming Soon"}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`shrink-0 font-mono uppercase text-[clamp(11px,0.7292vw,14px)] leading-[1.7857] tracking-[2px] transition-colors duration-300 ${isComingSoon
+                              ? "text-muted/50"
+                              : isSelected
+                                ? "text-ink font-medium"
+                                : "text-muted group-hover:text-ink"
+                            }`}
+                        >
+                          {hostelCount > 0 ? `${hostelCount} Residences` : "Coming Soon"}
+                        </span>
+
+                        <span className="text-muted/50 font-mono text-xs">|</span>
+
+                        <Link
+                          href={actionHref}
+                          className="shrink-0 font-mono text-[clamp(11px,0.7292vw,14px)] leading-[1.7857] tracking-[2px] text-ink underline uppercase transition hover:text-muted"
+                        >
+                          VIEW
+                        </Link>
+                      </div>
                     </button>
                   </li>
                 );

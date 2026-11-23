@@ -1,14 +1,26 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { callYouBackData } from "@/data/contact/callYouBack";
 import { Container } from "../ui/Primitives";
 import { ViewReveal } from "../animation";
 import { Heading } from "../utils/Heading";
 import { CallbackForm } from "./CallbackForm";
+import useMasterStore from "@/store/useMasterStore";
 
 export function CallYouBack() {
+  const {
+    publicCities,
+    isLoadingPublicCities,
+    publicCitiesError,
+    fetchPublicCities,
+  } = useMasterStore();
+
+  useEffect(() => {
+    void fetchPublicCities();
+  }, [fetchPublicCities]);
+
   const data = callYouBackData;
 
   return (
@@ -39,37 +51,73 @@ export function CallYouBack() {
               </span>
 
               <div className="border-t border-ink/15">
-                {data.locations.map((loc) => (
+                {/* Head office / Static location */}
+                {data.location && (
                   <div
-                    key={loc.name}
+                    key={data.location.name}
                     className="flex flex-col gap-1 border-b border-ink/15 py-3 transition-colors hover:bg-black/[0.01] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:py-4.5"
                   >
                     {/* Location Name and Action Link */}
                     <div className="flex items-baseline justify-between gap-4 sm:contents">
                       <span className="font-sans text-[14px] font-light text-ink sm:w-[130px] sm:shrink-0 sm:text-[16px] lg:text-[20px]">
-                        {loc.name}
+                        {data.location.name}
                       </span>
 
                       <Link
-                        href={loc.actionHref}
-                        target={loc.actionHref.startsWith("http") ? "_blank" : undefined}
+                        href={data.location.actionHref}
+                        target={data.location.actionHref.startsWith("http") ? "_blank" : undefined}
                         rel={
-                          loc.actionHref.startsWith("http")
+                          data.location.actionHref.startsWith("http")
                             ? "noopener noreferrer"
                             : undefined
                         }
                         className="shrink-0 font-mono text-[9px] text-ink underline uppercase transition hover:text-muted sm:order-3 sm:text-[12px]"
                       >
-                        {loc.actionText}
+                        {data.location.actionText}
                       </Link>
                     </div>
 
                     {/* Detail / Address / Chapters */}
                     <span className="flex-1 font-sans text-[11px] leading-relaxed font-light text-muted sm:text-[12px] lg:text-[14px]">
-                      {loc.detail}
+                      {data.location.detail}
                     </span>
                   </div>
-                ))}
+                )}
+
+                {publicCities.map((city) => {
+                  const cityName = city.city || city.name || "";
+                  const chapters =
+                    city.hostels && city.hostels.length > 0
+                      ? city.hostels.map((h) => h.name).join(", ")
+                      : "Coming Soon";
+                  const actionHref = `/hostels/${city.slug}`;
+
+                  return (
+                    <div
+                      key={city.id || city._id || cityName}
+                      className="flex flex-col gap-1 border-b border-ink/15 py-3 transition-colors hover:bg-black/[0.01] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:py-4.5"
+                    >
+                      {/* Location Name and Action Link */}
+                      <div className="flex items-baseline justify-between gap-4 sm:contents">
+                        <span className="font-sans text-[14px] font-light text-ink sm:w-[130px] sm:shrink-0 sm:text-[16px] lg:text-[20px]">
+                          {cityName}
+                        </span>
+
+                        <Link
+                          href={actionHref}
+                          className="shrink-0 font-mono text-[9px] text-ink underline uppercase transition hover:text-muted sm:order-3 sm:text-[12px]"
+                        >
+                          VIEW
+                        </Link>
+                      </div>
+
+                      {/* Detail / Address / Chapters */}
+                      <span className="flex-1 font-sans text-[11px] leading-relaxed font-light text-muted sm:text-[12px] lg:text-[14px]">
+                        {chapters}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
 
               {/* Social Links Row */}

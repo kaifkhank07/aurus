@@ -17,7 +17,7 @@ export const publicApiClient: AxiosInstance = axios.create({
 });
 
 /**
- * Fetches public active cities with their active hostel counts.
+ * Fetches public active cities with their active hostel lists.
  */
 export async function getPublicCities(
   params?: PublicCityQueryParams
