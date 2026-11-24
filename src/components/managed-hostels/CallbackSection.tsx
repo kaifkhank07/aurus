@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import useMasterStore from "@/store/useMasterStore";
 import { EnquiryGender } from "@/types/enquiry.types";
+import { extractApiErrorMessage } from "@/lib/client-error";
 import { managedCallback } from "@/data/managed-hostels";
 import { Container, ArrowRight } from "@/components/ui/Primitives";
 import { Heading } from "../utils/Heading";
@@ -44,8 +45,19 @@ export function CallbackSection() {
       return;
     }
 
-    if (!mobileNumber.trim()) {
+    const phoneTrimmed = mobileNumber.trim();
+    if (!phoneTrimmed) {
       setErrorMessage("Please enter your mobile number.");
+      return;
+    }
+
+    const phoneRegex = /^\+?[0-9\s\-()]{7,20}$/;
+    if (!phoneRegex.test(phoneTrimmed)) {
+      setErrorMessage(
+        phoneTrimmed.length < 7
+          ? "Phone number must be at least 7 characters."
+          : "Phone number contains invalid characters. Please enter numbers only."
+      );
       return;
     }
 
@@ -55,7 +67,7 @@ export function CallbackSection() {
     }
 
     if (!gender) {
-      setErrorMessage("Please select hostel gender (boys or girls).");
+      setErrorMessage("Please select hostel gender (male or female).");
       return;
     }
 
@@ -88,7 +100,10 @@ export function CallbackSection() {
 
       if (!res.ok) {
         setErrorMessage(
-          data?.message || "Unable to submit your enquiry. Please check your details and try again."
+          extractApiErrorMessage(
+            data,
+            "Unable to submit your enquiry. Please check your details and try again."
+          )
         );
         return;
       }
@@ -213,7 +228,7 @@ export function CallbackSection() {
                 className="mt-5 sm:mt-6 space-y-4"
               >
                 {errorMessage && (
-                  <div className="rounded-[10px] border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300">
+                  <div className="rounded-[10px] border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300 whitespace-pre-line">
                     {errorMessage}
                   </div>
                 )}
@@ -330,8 +345,8 @@ export function CallbackSection() {
                       className="w-full rounded-[10px] sm:rounded-[12px] bg-white border border-neutral-300 px-4 py-2.5 font-sans text-[13px] sm:text-[14px] text-neutral-900 outline-none focus:border-white appearance-none cursor-pointer transition-all disabled:opacity-60"
                     >
                       <option value="">Select Gender</option>
-                      <option value="boys">Boys</option>
-                      <option value="girls">Girls</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-neutral-600">
                       <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">

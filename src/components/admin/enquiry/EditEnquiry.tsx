@@ -34,7 +34,7 @@ export default function EditEnquiry({
   const [number, setNumber] = useState("");
   const [email, setEmail] = useState("");
   const [hostelCity, setHostelCity] = useState("");
-  const [gender, setGender] = useState<EnquiryGender>("boys");
+  const [gender, setGender] = useState<EnquiryGender>("male");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<EnquiryStatus>("new");
 
@@ -48,7 +48,7 @@ export default function EditEnquiry({
       setNumber(enquiry.number || "");
       setEmail(enquiry.email || "");
       setHostelCity(enquiry.hostelCity || "");
-      setGender(enquiry.gender || "boys");
+      setGender(enquiry.gender || "male");
       setMessage(enquiry.message || "");
       setStatus(enquiry.status || "new");
 
@@ -215,7 +215,7 @@ export default function EditEnquiry({
               />
             </FormField>
 
-            {/* Gender (boys or girls) */}
+            {/* Gender (male or female) */}
             <FormField label="Hostel Gender Category *" error={clientErrors.gender}>
               <select
                 value={gender}

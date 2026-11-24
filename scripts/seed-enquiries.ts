@@ -22,7 +22,7 @@ const sampleEnquiries: SeedEnquiryItem[] = [
     number: "+91 98765 11223",
     email: "aarav.sharma@example.com",
     hostelCity: "Pune",
-    gender: "boys",
+    gender: "male",
     message:
       "Looking for a private single occupancy room with dedicated workspace starting next month. Does the monthly rent include housekeeping, laundry, and high-speed Wi-Fi?",
     status: "new",
@@ -32,7 +32,7 @@ const sampleEnquiries: SeedEnquiryItem[] = [
     number: "+91 98220 33445",
     email: "sneha.patel@example.com",
     hostelCity: "Pune",
-    gender: "girls",
+    gender: "female",
     message:
       "Looking for twin sharing accommodation near Symbiosis campus. Could you please share the security deposit details and notice period policy?",
     status: "read",
@@ -42,7 +42,7 @@ const sampleEnquiries: SeedEnquiryItem[] = [
     number: "+91 97112 55667",
     email: "rohan.verma@example.com",
     hostelCity: "Mumbai",
-    gender: "boys",
+    gender: "male",
     message:
       "Please arrange a callback regarding long-term corporate booking options and group discounts.",
     status: "complete",
@@ -52,7 +52,7 @@ const sampleEnquiries: SeedEnquiryItem[] = [
     number: "+91 90080 99001",
     email: "kavya.nair@example.com",
     hostelCity: "Ahmedabad",
-    gender: "girls",
+    gender: "female",
     message:
       "Do you provide short-term stays (3 months) for summer internship students? Please share available options and check-in procedure.",
     status: "new",
@@ -62,7 +62,7 @@ const sampleEnquiries: SeedEnquiryItem[] = [
     number: "+91 94440 77889",
     email: "meenakshi.s@example.com",
     hostelCity: "Noida",
-    gender: "girls",
+    gender: "female",
     message:
       "Requesting a callback from the residence warden to understand 24/7 security, biometric access, and meal plans for my daughter.",
     status: "read",
@@ -72,7 +72,7 @@ const sampleEnquiries: SeedEnquiryItem[] = [
     number: "+91 98300 22334",
     email: null,
     hostelCity: "Jalandhar",
-    gender: "boys",
+    gender: "male",
     message:
       "Immediate move-in needed this weekend. Please call me back with available bed availability.",
     status: "complete",

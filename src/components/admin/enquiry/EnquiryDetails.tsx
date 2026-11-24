@@ -153,7 +153,7 @@ export default function EnquiryDetails({
                   <span className="text-xs text-slate-500 font-medium">Hostel Category:</span>
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-                      enquiry.gender === "boys"
+                      enquiry.gender === "male"
                         ? "bg-sky-100 text-sky-800"
                         : "bg-pink-100 text-pink-800"
                     }`}

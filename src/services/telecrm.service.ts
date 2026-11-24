@@ -225,6 +225,12 @@ export async function sendEnquiryToTeleCRM(
   }
 
   const leadSource = enquiry.source || "Website Enquiry";
+  const telecrmGender =
+    enquiry.gender?.toLowerCase() === "female"
+      ? "Female"
+      : enquiry.gender?.toLowerCase() === "male"
+      ? "Male"
+      : enquiry.gender;
 
   // Build TeleCRM Async autoupdatelead payload for Enquiry
   const payload: TeleCrmApiPayload = {
@@ -233,7 +239,7 @@ export async function sendEnquiryToTeleCRM(
       phone: formattedPhone,
       email: enquiry.email?.trim().toLowerCase() || undefined,
       hostel_city: enquiry.hostelCity.trim(),
-      gender: enquiry.gender,
+      gender: telecrmGender,
       message: enquiry.message?.trim() || undefined,
       status: enquiry.status || "new",
       source: leadSource,
@@ -245,7 +251,7 @@ export async function sendEnquiryToTeleCRM(
         text: [
           `Lead Source: ${leadSource}`,
           `Hostel City: ${enquiry.hostelCity.trim()}`,
-          `Gender Category: ${enquiry.gender === "boys" ? "Boys Hostel" : "Girls Hostel"}`,
+          `Gender Category: ${telecrmGender}`,
           enquiry.email ? `Email: ${enquiry.email.trim().toLowerCase()}` : null,
           enquiry.message ? `Message: ${enquiry.message.trim()}` : null,
         ]
@@ -284,11 +290,10 @@ export async function sendBookedVisitToTeleCRM(
     try {
       const d = new Date(visit.wantToVisit);
       if (!isNaN(d.getTime())) {
-        return d.toLocaleDateString("en-IN", {
-          weekday: "short",
-          year: "numeric",
-          month: "short",
-          day: "numeric",
+        return d.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "2-digit",
         });
       }
     } catch {

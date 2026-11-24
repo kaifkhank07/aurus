@@ -132,7 +132,7 @@ Client-side and server-side validation is enforced with **Zod** in [`src/validat
 | `number` | `string` | Yes | Required, 7–20 characters, regex: `/^\+?[0-9\s\-()]{7,20}$/` | Mobile phone number |
 | `email` | `string` | No | Optional, valid email format if entered, lowercased, max 255 chars | User's email address |
 | `hostelCity` | `string` | Yes | Required, trimmed, 1–100 characters | Selected hostel city |
-| `gender` | `enum` | Yes | Strictly `"boys"` or `"girls"` | Hostel gender category |
+| `gender` | `enum` | Yes | Strictly `"male"` or `"female"` | Hostel gender category |
 | `message` | `string` | No | Optional, trimmed, max 2000 characters | Additional enquiry message |
 | `status` | `enum` | Yes | `"new" \| "read" \| "complete"` | Defaults to `"new"`. Public submissions forced to `"new"` |
 
@@ -157,7 +157,7 @@ Client-side and server-side validation is enforced with **Zod** in [`src/validat
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/admin/enquiries` | Paginated listing with search (`name`, `number`, `email`, `hostelCity`, `message`), status filter (`new`, `read`, `complete`, `all`), gender filter (`boys`, `girls`, `all`), and sorting. |
+| `GET` | `/api/admin/enquiries` | Paginated listing with search (`name`, `number`, `email`, `hostelCity`, `message`), status filter (`new`, `read`, `complete`, `all`), gender filter (`male`, `female`, `all`), and sorting. |
 | `POST` | `/api/admin/enquiries` | Create an enquiry manually from the admin panel. |
 | `GET` | `/api/admin/enquiries/[id]` | Fetch single enquiry by MongoDB ObjectId. |
 | `PATCH` | `/api/admin/enquiries/[id]` | Update enquiry fields or change status (e.g., mark as `read` or `complete`). |
@@ -174,7 +174,7 @@ Defined in [`src/models/enquiry.model.ts`](file:///d:/MyWork/Buzzlink/aurus/src/
   - `number`: `String`, required, maxlength 20.
   - `email`: `String`, optional, maxlength 255.
   - `hostelCity`: `String`, required, indexed, maxlength 100.
-  - `gender`: `String`, required, enum `["boys", "girls"]`, indexed.
+  - `gender`: `String`, required, enum `["male", "female"]`, indexed.
   - `message`: `String`, optional, maxlength 2000.
   - `status`: `String`, enum `["new", "read", "complete"]`, default `"new"`, indexed.
   - `createdAt`, `updatedAt`: Automatic ISO timestamps.
@@ -382,7 +382,7 @@ Example JSON:
     "phone": "919876511223",
     "email": "aarav.sharma@example.com",
     "hostel_city": "Pune",
-    "gender": "boys",
+    "gender": "Male",
     "message": "Looking for single occupancy room...",
     "status": "new",
     "source": "Website Enquiry",
@@ -391,7 +391,7 @@ Example JSON:
   "actions": [
     {
       "type": "SYSTEM_NOTE",
-      "text": "Lead Source: Website Enquiry\nHostel City: Pune\nGender Category: Boys Hostel\nEmail: aarav.sharma@example.com\nMessage: Looking for single occupancy room..."
+      "text": "Lead Source: Website Enquiry\nHostel City: Pune\nGender Category: Male\nEmail: aarav.sharma@example.com\nMessage: Looking for single occupancy room..."
     }
   ]
 }
@@ -497,4 +497,20 @@ NODE_ENV=production npx tsx scripts/migrate-forms-to-new-schema.ts --execute
 | Console shows `TeleCRM rejected lead with HTTP 401` | Invalid API Key | Re-generate the bearer token in TeleCRM settings and update `TELECRM_API_KEY`. |
 | Console shows `TeleCRM rejected lead with HTTP 404` | Wrong Enterprise ID in URL | Ensure `{your_enterprise_id}` in the URL matches your actual TeleCRM enterprise ID. |
 | Lead phone appears without +91 in TeleCRM | Number formatting | `formatPhoneForTeleCRM` strips non-digits and ensures `91` prefix. |
-| User sees "Validation failed" | Zod schema mismatch | Check `number` length (min 7, max 20), gender (`boys` or `girls`), or required checkbox acceptance. |
+| Form shows field-level error messages | Client or Zod validation failure | Detailed error messages (e.g. "Phone number contains invalid characters.", "Please select a hostel city.") are returned and rendered directly in the form alert banner. |
+
+### Validation & Error Handling Architecture
+
+1. **Client-Side Pre-Validation**:
+   - `name`: Must be non-empty.
+   - `number` / `phone`: Validated with `/^\+?[0-9\s\-()]{7,20}$/` before network dispatch. If invalid, users are immediately alerted with `"Phone number must be at least 7 characters."` or `"Phone number contains invalid characters. Please enter numbers only."`.
+   - `hostelCity`, `gender`, `agreed`: Enforced before submission.
+
+2. **Server-Side Zod Validation & Response**:
+   - Controllers utilize `formatZodErrorMessage(error)` (`src/lib/api-response.ts`) to return descriptive messages in `res.message` (e.g. `"Phone number contains invalid characters."`) and structured field errors in `res.errors`.
+   - Frontend error handler `extractApiErrorMessage` (`src/lib/client-error.ts`) extracts all field-level validation messages and renders them formatted in the alert banner (`whitespace-pre-line`).
+
+3. **Modal Scrolling & Accessibility**:
+   - Outer overlay uses `items-start sm:items-center py-6 sm:py-10` to avoid flexbox clipping on small screens.
+   - Inner dialog uses `custom-scrollbar scroll-smooth max-h-[90vh]` ensuring visible, draggable scrollbars when error messages expand the modal.
+   - Auto-scrolls smoothly to error alerts via `errorBannerRef`. Submit button has `shrink-0` and remains fully accessible and scrollable.

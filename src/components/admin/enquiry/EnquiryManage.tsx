@@ -257,9 +257,9 @@ export default function EnquiryManage() {
               }}
               className="text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300 transition cursor-pointer"
             >
-              <option value="all">All Hostels</option>
-              <option value="boys">Boys Hostel</option>
-              <option value="girls">Girls Hostel</option>
+              <option value="all">All Genders</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
             </select>
 
             {/* Sort Direction Dropdown */}
@@ -397,7 +397,7 @@ export default function EnquiryManage() {
                             <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                               <span
                                 className={`inline-block px-1.5 py-0.2 rounded text-[10px] font-semibold ${
-                                  enquiry.gender === "boys"
+                                  enquiry.gender === "male"
                                     ? "bg-sky-100 text-sky-800"
                                     : "bg-pink-100 text-pink-800"
                                 }`}

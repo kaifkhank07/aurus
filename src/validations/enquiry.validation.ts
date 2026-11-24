@@ -67,7 +67,7 @@ export const enquiryQuerySchema = z.object({
         .max(100, "Limit cannot exceed 100 items per page.")
     ),
   status: z.enum(["new", "read", "complete", "all"]).optional(),
-  gender: z.enum(["boys", "girls", "all"]).optional(),
+  gender: z.enum(["male", "female", "all"]).optional(),
   search: z.string().trim().optional(),
   hostelCity: z.string().trim().optional(),
   sortBy: z.enum(["createdAt", "name", "status", "hostelCity"]).optional(),

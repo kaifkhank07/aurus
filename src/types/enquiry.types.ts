@@ -9,12 +9,12 @@ export const ENQUIRY_STATUS_LABELS: Record<EnquiryStatus, string> = {
   complete: "Complete",
 };
 
-export const ENQUIRY_GENDERS = ["boys", "girls"] as const;
+export const ENQUIRY_GENDERS = ["male", "female"] as const;
 export type EnquiryGender = (typeof ENQUIRY_GENDERS)[number];
 
 export const ENQUIRY_GENDER_LABELS: Record<EnquiryGender, string> = {
-  boys: "Boys",
-  girls: "Girls",
+  male: "Male",
+  female: "Female",
 };
 
 export interface SafeEnquiry {

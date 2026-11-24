@@ -51,7 +51,7 @@ const EnquirySchema = new Schema<IEnquiryDocument>(
       required: [true, "Gender is required"],
       enum: {
         values: ENQUIRY_GENDERS,
-        message: "Gender must be either 'boys' or 'girls'",
+        message: "Gender must be either 'male' or 'female'",
       },
       index: true,
     },

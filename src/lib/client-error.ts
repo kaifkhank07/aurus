@@ -37,6 +37,55 @@ export function validatePdfFile(file: File, maxMb = MAX_PDF_SIZE_MB): string | n
 }
 
 /**
+ * Extracts a user-friendly error message from an API response body,
+ * properly formatting field-level validation errors.
+ */
+export function extractApiErrorMessage(
+  data: unknown,
+  fallback = "Unable to process your request. Please check your details and try again."
+): string {
+  if (!data || typeof data !== "object") {
+    if (typeof data === "string" && data.trim()) return data.trim();
+    return fallback;
+  }
+
+  const payload = data as {
+    message?: string;
+    errors?: Record<string, string | string[]> | Array<string | { message?: string }>;
+  };
+
+  // 1. If errors object / array is present, format field-level error messages
+  if (payload.errors && typeof payload.errors === "object") {
+    if (Array.isArray(payload.errors)) {
+      const messages = payload.errors
+        .map((e) => (typeof e === "string" ? e : e?.message || ""))
+        .filter((m): m is string => Boolean(m && m.trim()));
+      if (messages.length > 0) {
+        return messages.join("\n");
+      }
+    } else {
+      const messages = Object.entries(payload.errors)
+        .map(([, msg]) => {
+          if (Array.isArray(msg)) return msg.join(", ");
+          if (typeof msg === "string") return msg;
+          return "";
+        })
+        .filter((m): m is string => Boolean(m && m.trim()));
+      if (messages.length > 0) {
+        return messages.join("\n");
+      }
+    }
+  }
+
+  // 2. Return payload.message if available
+  if (typeof payload.message === "string" && payload.message.trim()) {
+    return payload.message.trim();
+  }
+
+  return fallback;
+}
+
+/**
  * Standardized error extractor across all client requests and Zustand stores.
  * Intercepts HTTP 413 (Payload Too Large) and size-limit errors to display exact messages
  * instead of raw "Request failed with status code 413".

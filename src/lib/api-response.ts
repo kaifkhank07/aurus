@@ -41,6 +41,19 @@ export function formatZodErrors(error: ZodError): Record<string, string> {
   return formatted;
 }
 
+export function formatZodErrorMessage(error: ZodError): string {
+  const messages: string[] = [];
+  for (const issue of error.issues) {
+    if (issue.message) {
+      const cleanMsg = issue.message.trim().replace(/\.+$/, "");
+      if (cleanMsg && !messages.includes(cleanMsg)) {
+        messages.push(cleanMsg);
+      }
+    }
+  }
+  return messages.length > 0 ? `${messages.join(". ")}.` : "Validation failed";
+}
+
 export class AppError extends Error {
   public statusCode: number;
   public errors?: unknown;

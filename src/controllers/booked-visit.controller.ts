@@ -7,6 +7,7 @@ import {
   apiSuccess,
   apiError,
   formatZodErrors,
+  formatZodErrorMessage,
   AppError,
   isNextBailoutError,
 } from "@/lib/api-response";
@@ -69,8 +70,9 @@ function handleError(error: unknown, operation = "general"): NextResponse {
 
   if (error instanceof ZodError) {
     const formattedErrors = formatZodErrors(error);
+    const message = formatZodErrorMessage(error);
     logger.warn("Validation failed", { operation, statusCode: 400, errors: formattedErrors });
-    return apiError("Validation failed", 400, formattedErrors);
+    return apiError(message, 400, formattedErrors);
   }
 
   logger.error("Unhandled server error", error, { operation, statusCode: 500 });

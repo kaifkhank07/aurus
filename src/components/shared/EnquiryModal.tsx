@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import useMasterStore from "@/store/useMasterStore";
 import { EnquiryGender } from "@/types/enquiry.types";
+import { extractApiErrorMessage } from "@/lib/client-error";
 
 export interface EnquiryModalProps {
   isOpen: boolean;
@@ -65,6 +66,13 @@ export function EnquiryModal({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const errorBannerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (errorMessage && errorBannerRef.current) {
+      errorBannerRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [errorMessage]);
 
   useEffect(() => {
     setMounted(true);
@@ -132,8 +140,19 @@ export function EnquiryModal({
       return;
     }
 
-    if (!mobileNumber.trim()) {
+    const phoneTrimmed = mobileNumber.trim();
+    if (!phoneTrimmed) {
       setErrorMessage("Please enter your mobile number.");
+      return;
+    }
+
+    const phoneRegex = /^\+?[0-9\s\-()]{7,20}$/;
+    if (!phoneRegex.test(phoneTrimmed)) {
+      setErrorMessage(
+        phoneTrimmed.length < 7
+          ? "Phone number must be at least 7 characters."
+          : "Phone number contains invalid characters. Please enter numbers only."
+      );
       return;
     }
 
@@ -143,7 +162,7 @@ export function EnquiryModal({
     }
 
     if (!gender) {
-      setErrorMessage("Please select gender (boys or girls).");
+      setErrorMessage("Please select gender (male or female).");
       return;
     }
 
@@ -176,7 +195,10 @@ export function EnquiryModal({
 
       if (!res.ok) {
         setErrorMessage(
-          data?.message || "Unable to submit your enquiry. Please check your details and try again."
+          extractApiErrorMessage(
+            data,
+            "Unable to submit your enquiry. Please check your details and try again."
+          )
         );
         return;
       }
@@ -201,14 +223,14 @@ export function EnquiryModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] overflow-y-auto bg-black/60 p-3 sm:p-6 flex min-h-full items-center justify-center no-scrollbar"
+      className="fixed inset-0 z-[9999] overflow-y-auto bg-black/60 p-3 sm:p-6 flex min-h-full items-start sm:items-center justify-center py-6 sm:py-10"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) {
           handleClose();
         }
       }}
     >
-      <div className="relative w-full max-w-[696px] rounded-[22px] sm:rounded-[30px] bg-white px-5 py-6 sm:px-8 sm:py-8 lg:px-[32px] lg:py-[32px] my-auto max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overscroll-contain shadow-2xl no-scrollbar">
+      <div className="relative w-full max-w-[696px] rounded-[22px] sm:rounded-[30px] bg-white px-5 py-6 sm:px-8 sm:py-8 lg:px-[32px] lg:py-[32px] my-auto max-h-[90vh] overflow-y-auto overscroll-contain shadow-2xl custom-scrollbar scroll-smooth">
         <button
           type="button"
           onClick={handleClose}
@@ -261,7 +283,13 @@ export function EnquiryModal({
             </div>
 
             {errorMessage && (
-              <div className="mb-4 sm:mb-5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs sm:text-sm text-rose-700">
+              <div
+                ref={errorBannerRef}
+                tabIndex={-1}
+                role="alert"
+                aria-live="assertive"
+                className="mb-4 sm:mb-5 rounded-lg border border-rose-200 bg-rose-50 p-3 sm:p-3.5 text-xs sm:text-sm text-rose-700 whitespace-pre-line outline-none"
+              >
                 {errorMessage}
               </div>
             )}
@@ -359,8 +387,8 @@ export function EnquiryModal({
                       className={`${inputClass} appearance-none cursor-pointer pr-9`}
                     >
                       <option value="">Select Gender</option>
-                      <option value="boys">Boys</option>
-                      <option value="girls">Girls</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-black/60 h-4 w-4" />
                   </div>
@@ -418,7 +446,7 @@ export function EnquiryModal({
               <button
                 type="submit"
                 disabled={isSubmitting || !agreed}
-                className="mt-4 sm:mt-5 flex h-[46px] sm:h-[48px] w-full items-center justify-center rounded-full bg-black font-mono text-[11px] sm:text-[12px] uppercase tracking-[1.5px] sm:tracking-[2px] text-white transition-colors cursor-pointer hover:bg-black/80 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-4 sm:mt-5 flex h-[46px] sm:h-[48px] w-full shrink-0 items-center justify-center rounded-full bg-black font-mono text-[11px] sm:text-[12px] uppercase tracking-[1.5px] sm:tracking-[2px] text-white transition-colors cursor-pointer hover:bg-black/80 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">

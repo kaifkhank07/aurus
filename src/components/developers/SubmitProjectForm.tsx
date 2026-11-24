@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import useMasterStore from "@/store/useMasterStore";
 import { EnquiryGender } from "@/types/enquiry.types";
+import { extractApiErrorMessage } from "@/lib/client-error";
 import { Eyebrow, Panel } from "@/components/ui/Primitives";
 import { ViewReveal } from "@/components/animation";
 import { submitProjectData } from "@/data/developers/submitProject";
@@ -46,8 +47,19 @@ export function SubmitProjectForm() {
       return;
     }
 
-    if (!mobileNumber.trim()) {
+    const phoneTrimmed = mobileNumber.trim();
+    if (!phoneTrimmed) {
       setErrorMessage("Please enter your mobile number.");
+      return;
+    }
+
+    const phoneRegex = /^\+?[0-9\s\-()]{7,20}$/;
+    if (!phoneRegex.test(phoneTrimmed)) {
+      setErrorMessage(
+        phoneTrimmed.length < 7
+          ? "Phone number must be at least 7 characters."
+          : "Phone number contains invalid characters. Please enter numbers only."
+      );
       return;
     }
 
@@ -57,7 +69,7 @@ export function SubmitProjectForm() {
     }
 
     if (!gender) {
-      setErrorMessage("Please select hostel gender (boys or girls).");
+      setErrorMessage("Please select hostel gender (male or female).");
       return;
     }
 
@@ -90,7 +102,10 @@ export function SubmitProjectForm() {
 
       if (!res.ok) {
         setErrorMessage(
-          data?.message || "Unable to submit your enquiry. Please check your details and try again."
+          extractApiErrorMessage(
+            data,
+            "Unable to submit your enquiry. Please check your details and try again."
+          )
         );
         return;
       }
@@ -189,7 +204,7 @@ export function SubmitProjectForm() {
                   <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
                     {/* Error Alert */}
                     {errorMessage && (
-                      <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-[13px] font-medium leading-relaxed">
+                      <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-[13px] font-medium leading-relaxed whitespace-pre-line">
                         {errorMessage}
                       </div>
                     )}
@@ -306,8 +321,8 @@ export function SubmitProjectForm() {
                           className="w-full h-11 px-3.5 rounded-lg border border-ink/15 bg-cream/30 text-ink text-sm focus:outline-none focus:border-ink transition-colors appearance-none cursor-pointer disabled:opacity-60"
                         >
                           <option value="">Select Gender</option>
-                          <option value="boys">Boys</option>
-                          <option value="girls">Girls</option>
+                          <option value="male">Male</option>
+                          <option value="female">Female</option>
                         </select>
                         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-ink/60">
                           <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">

@@ -31,7 +31,7 @@ export default function CreateEnquiry({
   const [number, setNumber] = useState("");
   const [email, setEmail] = useState("");
   const [hostelCity, setHostelCity] = useState("");
-  const [gender, setGender] = useState<EnquiryGender>("boys");
+  const [gender, setGender] = useState<EnquiryGender>("male");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<EnquiryStatus>("new");
 
@@ -46,7 +46,7 @@ export default function CreateEnquiry({
     setNumber("");
     setEmail("");
     setHostelCity("");
-    setGender("boys");
+    setGender("male");
     setMessage("");
     setStatus("new");
     setClientErrors({});
@@ -211,7 +211,7 @@ export default function CreateEnquiry({
               />
             </FormField>
 
-            {/* Gender (boys or girls) */}
+            {/* Gender (male or female) */}
             <FormField label="Hostel Gender Category *" error={clientErrors.gender}>
               <select
                 value={gender}
