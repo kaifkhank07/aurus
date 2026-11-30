@@ -31,14 +31,12 @@ export function Navbar({ variant = "auto", className = "" }: NavbarProps) {
 
   // If explicitly dark variant, allow dark overlay; for auto and light, render the cream navbar matching the design reference
   const headerClasses = isDark
-    ? `absolute inset-x-0 top-0 transition-colors duration-300 ${
-        open
-          ? "z-[70] bg-cream text-ink border-b-transparent shadow-none"
-          : "z-50 text-white"
-      }`
-    : `relative w-full transition-colors duration-300 ${
-        open ? "z-[70]" : "z-50"
-      } ${headerBg}`;
+    ? `absolute inset-x-0 top-0 transition-colors duration-300 ${open
+      ? "z-[70] bg-cream text-ink border-b-transparent shadow-none"
+      : "z-50 text-white"
+    }`
+    : `relative w-full transition-colors duration-300 ${open ? "z-[70]" : "z-50"
+    } ${headerBg}`;
 
   // Logo: dark logo on cream background (default/light/auto), inverted only if closed dark overlay
   const logoClasses =
@@ -205,10 +203,10 @@ export function Navbar({ variant = "auto", className = "" }: NavbarProps) {
               onClick={() => setOpen(false)}
               className="flex items-end gap-3 border-b border-white/20 py-3 font-sans font-light text-white/80 uppercase tracking-[1px] transition-opacity hover:opacity-60"
             >
-              <span className="text-[18px] mb-1.5">
+              <span className="text-[12px] mb-1">
                 {String(index + 1).padStart(2, "0")}.
               </span>
-              <span className="text-[28px] whitespace-nowrap">{link.label}</span>
+              <span className="text-[20px] whitespace-nowrap">{link.label}</span>
             </Link>
           ))}
         </nav>

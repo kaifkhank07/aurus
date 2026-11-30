@@ -188,10 +188,12 @@ export function LandingNavbar({ variant = "auto", className = "" }: NavbarProps)
                             onClick={() => setOpen(false)}
                             className="flex items-end gap-3 border-b border-white/20 py-3 font-sans font-light text-white/80 uppercase tracking-[1px] transition-opacity hover:opacity-60"
                         >
-                            <span className="text-[18px] mb-1.5">
+                            <span className="text-[12px] mb-1">
                                 {String(index + 1).padStart(2, "0")}.
                             </span>
-                            <span className="text-[28px] whitespace-nowrap">{link.label}</span>
+                            <span className="text-[20px] whitespace-nowrap">
+                                {link.label}
+                            </span>
                         </Link>
                     ))}
                 </nav>

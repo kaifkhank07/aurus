@@ -30,18 +30,16 @@ export function ManagedNavbar({
   const headerBg = open
     ? "bg-cream text-ink border-b-transparent shadow-none"
     : isDark
-    ? "bg-transparent text-white"
-    : "bg-cream text-ink border-b border-line";
+      ? "bg-transparent text-white"
+      : "bg-cream text-ink border-b border-line";
 
   const headerClasses = isDark
-    ? `absolute inset-x-0 top-0 transition-colors duration-300 ${
-        open
-          ? "z-[70] bg-cream text-ink border-b-transparent shadow-none"
-          : "z-50 text-white"
-      }`
-    : `relative w-full transition-colors duration-300 ${
-        open ? "z-[70]" : "z-50"
-      } ${headerBg}`;
+    ? `absolute inset-x-0 top-0 transition-colors duration-300 ${open
+      ? "z-[70] bg-cream text-ink border-b-transparent shadow-none"
+      : "z-50 text-white"
+    }`
+    : `relative w-full transition-colors duration-300 ${open ? "z-[70]" : "z-50"
+    } ${headerBg}`;
 
   // Logo inverted for dark overlay when drawer is closed
   const logoClasses =
@@ -57,8 +55,8 @@ export function ManagedNavbar({
   const mobileCtaClasses = open
     ? "border-ink text-ink hover:bg-ink hover:text-paper"
     : isDark
-    ? "border-white/60 text-white hover:bg-cream hover:text-ink"
-    : "border-ink text-ink hover:bg-ink hover:text-paper";
+      ? "border-white/60 text-white hover:bg-cream hover:text-ink"
+      : "border-ink text-ink hover:bg-ink hover:text-paper";
 
   const hamburgerBarColor = open ? "bg-ink" : isDark ? "bg-white" : "bg-ink";
 
@@ -108,9 +106,8 @@ export function ManagedNavbar({
                 key={link.label}
                 href={fullHref}
                 onClick={(e) => onNavClick(e, link.href)}
-                className={`font-mono uppercase text-[11px] lg:text-[12px] xl:text-[13px] leading-none tracking-[1.5px] transition-opacity hover:opacity-70 ${
-                  isDark ? "text-white" : "text-ink"
-                }`}
+                className={`font-mono uppercase text-[11px] lg:text-[12px] xl:text-[13px] leading-none tracking-[1.5px] transition-opacity hover:opacity-70 ${isDark ? "text-white" : "text-ink"
+                  }`}
               >
                 {link.label}
               </Link>
@@ -152,14 +149,12 @@ export function ManagedNavbar({
           >
             <span className="relative flex h-[8px] w-[22px] flex-col justify-between">
               <span
-                className={`block h-[1.5px] w-full rounded-full transition-all duration-300 ease-in-out ${hamburgerBarColor} ${
-                  open ? "translate-y-[3.25px] rotate-45" : ""
-                }`}
+                className={`block h-[1.5px] w-full rounded-full transition-all duration-300 ease-in-out ${hamburgerBarColor} ${open ? "translate-y-[3.25px] rotate-45" : ""
+                  }`}
               />
               <span
-                className={`block h-[1.5px] w-full rounded-full transition-all duration-300 ease-in-out ${hamburgerBarColor} ${
-                  open ? "-translate-y-[3.25px] -rotate-45" : ""
-                }`}
+                className={`block h-[1.5px] w-full rounded-full transition-all duration-300 ease-in-out ${hamburgerBarColor} ${open ? "-translate-y-[3.25px] -rotate-45" : ""
+                  }`}
               />
             </span>
           </button>
@@ -170,18 +165,16 @@ export function ManagedNavbar({
       <div
         aria-hidden="true"
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-[60] bg-black/45 transition-opacity duration-300 lg:hidden ${
-          open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 z-[60] bg-black/45 transition-opacity duration-300 lg:hidden ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          }`}
       />
 
       {/* Mobile & Tablet Side Menu Drawer */}
       <aside
         id="mobile-managed-nav"
         aria-hidden={!open}
-        className={`fixed inset-y-0 right-0 z-[70] flex w-[82vw] max-w-[420px] flex-col bg-black px-5 pb-7 pt-6 text-white transition-transform duration-300 ease-out sm:px-8 lg:hidden ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed inset-y-0 right-0 z-[70] flex w-[82vw] max-w-[420px] flex-col bg-black px-5 pb-7 pt-6 text-white transition-transform duration-300 ease-out sm:px-8 lg:hidden ${open ? "translate-x-0" : "translate-x-full"
+          }`}
       >
         <div className="mt-8 mb-7 flex items-center justify-between">
           <Link href="/" aria-label="Aurus home" className="flex items-center shrink-0">
@@ -218,12 +211,12 @@ export function ManagedNavbar({
                 href={fullHref}
                 tabIndex={open ? 0 : -1}
                 onClick={(e) => onNavClick(e, link.href)}
-                className="flex items-end gap-3 border-b border-white/20 py-3.5 font-sans font-light text-white/80 uppercase tracking-[1px] transition-opacity hover:opacity-60"
+                className="flex items-end gap-3 border-b border-white/20 py-3 font-sans font-light text-white/80 uppercase tracking-[1px] transition-opacity hover:opacity-60"
               >
-                <span className="text-[17px] mb-1 font-mono text-white/50">
+                <span className="text-[12px] mb-1">
                   {String(index + 1).padStart(2, "0")}.
                 </span>
-                <span className="text-[24px] sm:text-[28px] whitespace-nowrap">
+                <span className="text-[20px] whitespace-nowrap">
                   {link.label}
                 </span>
               </Link>
