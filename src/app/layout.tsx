@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Instrument_Serif, Space_Mono } from "next/font/google";
 import "./globals.css";
 import ClientLayoutWrapper from "@/components/layout/ClientLayoutWrapper";
+import Analytics from "@/components/layout/Analytics";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -48,6 +49,7 @@ export default function RootLayout({
       className={`${manrope.variable} ${instrument.variable} ${spaceMono.variable}`}
     >
       <body className="font-sans antialiased">
+        <Analytics />
         <ClientLayoutWrapper>
           {children}
         </ClientLayoutWrapper>
