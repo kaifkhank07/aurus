@@ -79,10 +79,6 @@ const StorySchema = new Schema<IStoryDocument>(
 StorySchema.index({ createdAt: -1 });
 StorySchema.index({ isFeatured: 1, isActive: 1 });
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.Story) {
-  mongoose.deleteModel("Story");
-}
-
 export const Story: Model<IStoryDocument> =
   (mongoose.models.Story as Model<IStoryDocument>) ||
   mongoose.model<IStoryDocument>("Story", StorySchema);

@@ -165,7 +165,7 @@ export function BlogDetail({
 
           {/* Main Column: Header, Image, Body & Footer Bar */}
           <div className="lg:col-span-9 max-w-[840px]">
-            <ViewReveal duration={800}>
+            <ViewReveal duration={800} threshold={0}>
               {/* Category & Meta */}
               <p className="font-mono text-[10px] sm:text-[11px] tracking-[2px] uppercase text-muted">
                 {categoryLabel} • {dateText} • {readTimeText}
@@ -187,50 +187,50 @@ export function BlogDetail({
                   className="object-cover"
                 />
               </div>
-
-              {/* Body Content */}
-              <div className="mt-8 sm:mt-10 lg:mt-12 space-y-6 sm:space-y-7">
-                {/* Subtitle / Intro Paragraph */}
-                {blog.subtitle && (
-                  <p className="font-sans font-light text-[14px] sm:text-[15px] lg:text-[16px] leading-[1.65] text-ink/85">
-                    {blog.subtitle}
-                  </p>
-                )}
-
-                {/* Description Content */}
-                <RichTextRenderer
-                  content={blog.description}
-                  className="text-ink/80 text-[14px] sm:text-[15px] lg:text-[16px] font-light leading-[1.7]"
-                />
-              </div>
-
-              {/* Footer / Meta & Share Bar */}
-              <div className="mt-10 sm:mt-14 pt-6 sm:pt-8 border-t border-ink/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                {/* Author Info */}
-                <span className="font-mono uppercase text-[10px] sm:text-[11px] tracking-[1.5px] text-muted">
-                  PUBLISHED BY AURUS EDITORIAL TEAM
-                </span>
-
-                {/* Action Buttons */}
-                <div className="w-full sm:w-auto flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    className="font-mono uppercase text-[10px] sm:text-[11px] tracking-[1.5px] rounded-full border border-ink/25 px-5 py-2.5 text-ink hover:bg-ink hover:text-paper transition-all duration-300 w-full sm:w-auto text-center cursor-pointer"
-                  >
-                    {copied ? "LINK COPIED!" : "SHARE ARTICLE"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsModalOpen(true)}
-                    className="font-mono uppercase text-[10px] sm:text-[11px] tracking-[1.5px] rounded-full border border-ink/25 px-5 py-2.5 bg-ink text-paper hover:bg-paper hover:text-ink transition-all duration-300 w-full sm:w-auto text-center cursor-pointer"
-                  >
-                    BOOK A VISIT
-                  </button>
-                </div>
-              </div>
             </ViewReveal>
+
+            {/* Body Content */}
+            <div className="mt-8 sm:mt-10 lg:mt-12 space-y-6 sm:space-y-7">
+              {/* Subtitle / Intro Paragraph */}
+              {blog.subtitle && (
+                <p className="font-sans font-light text-[14px] sm:text-[15px] lg:text-[16px] leading-[1.65] text-ink/85">
+                  {blog.subtitle}
+                </p>
+              )}
+
+              {/* Description Content */}
+              <RichTextRenderer
+                content={blog.description}
+                className="text-ink/80 text-[14px] sm:text-[15px] lg:text-[16px] font-light leading-[1.7]"
+              />
+            </div>
+
+            {/* Footer / Meta & Share Bar */}
+            <div className="mt-10 sm:mt-14 pt-6 sm:pt-8 border-t border-ink/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              {/* Author Info */}
+              <span className="font-mono uppercase text-[10px] sm:text-[11px] tracking-[1.5px] text-muted">
+                PUBLISHED BY AURUS EDITORIAL TEAM
+              </span>
+
+              {/* Action Buttons */}
+              <div className="w-full sm:w-auto flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="font-mono uppercase text-[10px] sm:text-[11px] tracking-[1.5px] rounded-full border border-ink/25 px-5 py-2.5 text-ink hover:bg-ink hover:text-paper transition-all duration-300 w-full sm:w-auto text-center cursor-pointer"
+                >
+                  {copied ? "LINK COPIED!" : "SHARE ARTICLE"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(true)}
+                  className="font-mono uppercase text-[10px] sm:text-[11px] tracking-[1.5px] rounded-full border border-ink/25 px-5 py-2.5 bg-ink text-paper hover:bg-paper hover:text-ink transition-all duration-300 w-full sm:w-auto text-center cursor-pointer"
+                >
+                  BOOK A VISIT
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </Container>

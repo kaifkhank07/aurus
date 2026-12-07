@@ -82,10 +82,6 @@ EnquirySchema.index({ createdAt: -1 });
 EnquirySchema.index({ status: 1, createdAt: -1 });
 EnquirySchema.index({ hostelCity: 1, createdAt: -1 });
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.Enquiry) {
-  mongoose.deleteModel("Enquiry");
-}
-
 export const Enquiry: Model<IEnquiryDocument> =
   (mongoose.models.Enquiry as Model<IEnquiryDocument>) ||
   mongoose.model<IEnquiryDocument>("Enquiry", EnquirySchema);

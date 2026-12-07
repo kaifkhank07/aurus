@@ -45,22 +45,37 @@ export default function ViewReveal({
     const el = wrapperRef.current;
     if (!el) return;
 
+    if (typeof IntersectionObserver === "undefined") {
+      setIsVisible(true);
+      return;
+    }
+
     // Reset animation whenever pathname changes
     setIsVisible(false);
 
+    const thresholds = threshold > 0 ? [0, threshold] : [0];
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        const viewportHeight =
+          window.innerHeight || document.documentElement.clientHeight || 800;
+        const isTallElement =
+          entry.boundingClientRect.height > viewportHeight * 0.65;
+
+        if (
+          entry.isIntersecting &&
+          (isTallElement || entry.intersectionRatio >= threshold)
+        ) {
           setIsVisible(true);
 
           if (!replayOnScroll) {
             observer.disconnect();
           }
-        } else if (replayOnScroll) {
+        } else if (!entry.isIntersecting && replayOnScroll) {
           setIsVisible(false);
         }
       },
-      { threshold }
+      { threshold: thresholds }
     );
 
     observer.observe(el);

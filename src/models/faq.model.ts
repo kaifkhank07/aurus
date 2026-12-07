@@ -57,10 +57,6 @@ FaqSchema.index({ category: 1, sortOrder: 1, createdAt: -1 });
 FaqSchema.index({ isActive: 1, category: 1 });
 FaqSchema.index({ question: "text", answer: "text" });
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.Faq) {
-  mongoose.deleteModel("Faq");
-}
-
 export const Faq: Model<IFaqDocument> =
   (mongoose.models.Faq as Model<IFaqDocument>) ||
   mongoose.model<IFaqDocument>("Faq", FaqSchema);

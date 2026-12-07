@@ -46,10 +46,6 @@ AmenitySchema.index(
   { unique: true, collation: { locale: "en", strength: 2 } }
 );
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.Amenity) {
-  mongoose.deleteModel("Amenity");
-}
-
 export const Amenity: Model<IAmenityDocument> =
   (mongoose.models.Amenity as Model<IAmenityDocument>) ||
   mongoose.model<IAmenityDocument>("Amenity", AmenitySchema);

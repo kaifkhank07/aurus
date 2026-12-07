@@ -46,10 +46,6 @@ OccupancySchema.index(
   { unique: true, collation: { locale: "en", strength: 2 } }
 );
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.Occupancy) {
-  mongoose.deleteModel("Occupancy");
-}
-
 export const Occupancy: Model<IOccupancyDocument> =
   (mongoose.models.Occupancy as Model<IOccupancyDocument>) ||
   mongoose.model<IOccupancyDocument>("Occupancy", OccupancySchema);

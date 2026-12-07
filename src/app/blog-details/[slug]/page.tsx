@@ -1,10 +1,40 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import connectToDatabase from "@/lib/mongodb";
-import { Blog } from "@/models/blog.model";
+import { Blog, IBlogDocument } from "@/models/blog.model";
 import { stripHtml } from "@/lib/html-utils";
+import { getMediaUrl } from "@/lib/media";
+import { SafeBlog } from "@/types/blog.types";
 import BlogDetail from "@/components/blog/BlogDetail";
 import RelatedBlogs from "@/components/blog/RelatedBlogs";
+
+export const revalidate = 60;
+
+function serializeSafeBlog(doc: IBlogDocument): SafeBlog {
+  return {
+    id: doc._id.toString(),
+    title: doc.title,
+    slug: doc.slug,
+    subtitle: doc.subtitle,
+    image: {
+      url: doc.image?.url || getMediaUrl(doc.image?.publickey) || "",
+      publickey: doc.image?.publickey || "",
+    },
+    category: doc.category,
+    readDuration: doc.readDuration ?? 5,
+    isActive: doc.isActive ?? true,
+    description: doc.description,
+    metadata: doc.metadata
+      ? {
+          title: doc.metadata.title,
+          description: doc.metadata.description,
+          keywords: doc.metadata.keywords,
+        }
+      : undefined,
+    createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
+    updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : new Date().toISOString(),
+  };
+}
 
 interface PageProps {
   params: Promise<{
@@ -93,10 +123,26 @@ export default async function BlogDetailsPage({ params }: PageProps) {
   const { slug } = await params;
   const normalizedSlug = (slug || "").toLowerCase().trim();
 
+  let initialBlog: SafeBlog | undefined;
+
+  try {
+    await connectToDatabase();
+    const doc = await Blog.findOne({
+      slug: normalizedSlug,
+      isActive: true,
+    }).lean<IBlogDocument | null>();
+
+    if (doc) {
+      initialBlog = serializeSafeBlog(doc);
+    }
+  } catch (error) {
+    console.error("[BlogDetailsPage] Error fetching blog on server:", error);
+  }
+
   return (
     <main>
       <Suspense fallback={null}>
-        <BlogDetail slug={normalizedSlug} />
+        <BlogDetail slug={normalizedSlug} blog={initialBlog} />
         <RelatedBlogs currentSlug={normalizedSlug} />
       </Suspense>
     </main>

@@ -46,10 +46,6 @@ RoomSchema.index(
   { unique: true, collation: { locale: "en", strength: 2 } }
 );
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.Room) {
-  mongoose.deleteModel("Room");
-}
-
 export const Room: Model<IRoomDocument> =
   (mongoose.models.Room as Model<IRoomDocument>) ||
   mongoose.model<IRoomDocument>("Room", RoomSchema);

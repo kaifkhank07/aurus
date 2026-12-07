@@ -101,10 +101,6 @@ BlogSchema.index({ createdAt: -1 });
 BlogSchema.index({ isActive: 1, createdAt: -1 });
 BlogSchema.index({ isActive: 1, category: 1 });
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.Blog) {
-  mongoose.deleteModel("Blog");
-}
-
 export const Blog: Model<IBlogDocument> =
   (mongoose.models.Blog as Model<IBlogDocument>) ||
   mongoose.model<IBlogDocument>("Blog", BlogSchema);

@@ -255,10 +255,6 @@ const HostelSchema = new Schema<IHostelDocument>(
 HostelSchema.index({ "location.city": 1, "location.locality": 1 });
 HostelSchema.index({ "rent.amount": 1, "rent.frequency": 1 });
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.Hostel) {
-  mongoose.deleteModel("Hostel");
-}
-
 export const Hostel: Model<IHostelDocument> =
   (mongoose.models.Hostel as Model<IHostelDocument>) ||
   mongoose.model<IHostelDocument>("Hostel", HostelSchema);

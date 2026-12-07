@@ -46,10 +46,6 @@ ServiceSchema.index(
   { unique: true, collation: { locale: "en", strength: 2 } }
 );
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.Service) {
-  mongoose.deleteModel("Service");
-}
-
 export const Service: Model<IServiceDocument> =
   (mongoose.models.Service as Model<IServiceDocument>) ||
   mongoose.model<IServiceDocument>("Service", ServiceSchema);

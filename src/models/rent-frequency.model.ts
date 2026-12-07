@@ -32,10 +32,6 @@ RentFrequencySchema.index(
   { unique: true, collation: { locale: "en", strength: 2 } }
 );
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.RentFrequency) {
-  mongoose.deleteModel("RentFrequency");
-}
-
 export const RentFrequency: Model<IRentFrequencyDocument> =
   (mongoose.models.RentFrequency as Model<IRentFrequencyDocument>) ||
   mongoose.model<IRentFrequencyDocument>("RentFrequency", RentFrequencySchema);

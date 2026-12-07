@@ -73,10 +73,6 @@ BookedVisitSchema.index({ createdAt: -1 });
 BookedVisitSchema.index({ status: 1, createdAt: -1 });
 BookedVisitSchema.index({ hostelCity: 1, wantToVisit: 1 });
 
-if (process.env.NODE_ENV !== "production" && mongoose.models.BookedVisit) {
-  mongoose.deleteModel("BookedVisit");
-}
-
 export const BookedVisit: Model<IBookedVisitDocument> =
   (mongoose.models.BookedVisit as Model<IBookedVisitDocument>) ||
   mongoose.model<IBookedVisitDocument>("BookedVisit", BookedVisitSchema);
