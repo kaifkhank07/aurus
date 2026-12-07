@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
  * (old file: app/Views/frontend/include/head.php).
  * Same IDs, so Analytics, Tag Manager and Search Console keep working.
  */
-const GTM_IDS = ["GTM-TCJLZDS9", "GTM-5R3WJCZ"];
+const GTM_IDS = ["GTM-TCJLZDS9", "GTM-5R3WJCZ", "GTM-KL2TB5SL"];
 const GA_ID = "G-0TBVJ1P5H7";
 
 const enabled = process.env.NODE_ENV === "production";
