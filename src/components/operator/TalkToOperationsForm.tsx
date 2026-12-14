@@ -2,15 +2,18 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import useMasterStore from "@/store/useMasterStore";
 import { EnquiryGender } from "@/types/enquiry.types";
 import { extractApiErrorMessage } from "@/lib/client-error";
+import { grantThankYouAccess } from "@/lib/thank-you";
 import { Eyebrow, Panel } from "@/components/ui/Primitives";
 import { ViewReveal } from "@/components/animation";
 import { talkToOperationsData } from "@/data/operator/talkToOperations";
 
 export function TalkToOperationsForm() {
   const data = talkToOperationsData;
+  const router = useRouter();
   const { publicCities, fetchPublicCities } = useMasterStore();
 
   const [fullName, setFullName] = useState("");
@@ -110,8 +113,13 @@ export function TalkToOperationsForm() {
         return;
       }
 
+      grantThankYouAccess({
+        type: "enquiry",
+        name: fullName.trim(),
+        city: hostelCity.trim(),
+      });
+
       setSubmittedName(fullName.trim());
-      setIsSubmitted(true);
       setFullName("");
       setMobileNumber("");
       setEmail("");
@@ -119,6 +127,7 @@ export function TalkToOperationsForm() {
       setGender("");
       setMessage("");
       setAgreeToTerms(false);
+      router.replace("/thank-you");
     } catch {
       setErrorMessage("Something went wrong. Please check your internet connection and try again.");
     } finally {

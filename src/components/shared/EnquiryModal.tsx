@@ -3,9 +3,11 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import useMasterStore from "@/store/useMasterStore";
 import { EnquiryGender } from "@/types/enquiry.types";
 import { extractApiErrorMessage } from "@/lib/client-error";
+import { grantThankYouAccess } from "@/lib/thank-you";
 
 export interface EnquiryModalProps {
   isOpen: boolean;
@@ -52,6 +54,7 @@ export function EnquiryModal({
   onClose,
   initialCity = "",
 }: EnquiryModalProps) {
+  const router = useRouter();
   const { publicCities, fetchPublicCities } = useMasterStore();
 
   const [fullName, setFullName] = useState("");
@@ -203,11 +206,23 @@ export function EnquiryModal({
         return;
       }
 
-      setIsSubmitted(true);
+      grantThankYouAccess({
+        type: "enquiry",
+        name: fullName.trim(),
+        city: hostelCity.trim(),
+      });
 
-      setTimeout(() => {
-        handleClose();
-      }, 2500);
+      setFullName("");
+      setMobileNumber("");
+      setEmail("");
+      setHostelCity(initialCity || "");
+      setGender("");
+      setMessage("");
+      setAgreed(false);
+      setErrorMessage(null);
+      setIsSubmitted(false);
+      onClose();
+      router.replace("/thank-you");
     } catch {
       setErrorMessage("Something went wrong. Please check your internet connection and try again.");
     } finally {

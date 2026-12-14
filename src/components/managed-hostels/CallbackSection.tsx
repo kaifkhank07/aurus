@@ -2,14 +2,17 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import useMasterStore from "@/store/useMasterStore";
 import { EnquiryGender } from "@/types/enquiry.types";
 import { extractApiErrorMessage } from "@/lib/client-error";
+import { grantThankYouAccess } from "@/lib/thank-you";
 import { managedCallback } from "@/data/managed-hostels";
 import { Container, ArrowRight } from "@/components/ui/Primitives";
 import { Heading } from "../utils/Heading";
 
 export function CallbackSection() {
+  const router = useRouter();
   const { publicCities, fetchPublicCities } = useMasterStore();
 
   const [fullName, setFullName] = useState("");
@@ -108,7 +111,12 @@ export function CallbackSection() {
         return;
       }
 
-      setIsSubmitted(true);
+      grantThankYouAccess({
+        type: "enquiry",
+        name: fullName.trim(),
+        city: hostelCity.trim(),
+      });
+
       setFullName("");
       setMobileNumber("");
       setEmail("");
@@ -116,6 +124,7 @@ export function CallbackSection() {
       setGender("");
       setMessage("");
       setAgreed(false);
+      router.replace("/thank-you");
     } catch {
       setErrorMessage("Something went wrong. Please check your internet connection and try again.");
     } finally {

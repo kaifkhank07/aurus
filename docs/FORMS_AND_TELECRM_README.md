@@ -514,3 +514,7 @@ NODE_ENV=production npx tsx scripts/migrate-forms-to-new-schema.ts --execute
    - Outer overlay uses `items-start sm:items-center py-6 sm:py-10` to avoid flexbox clipping on small screens.
    - Inner dialog uses `custom-scrollbar scroll-smooth max-h-[90vh]` ensuring visible, draggable scrollbars when error messages expand the modal.
    - Auto-scrolls smoothly to error alerts via `errorBannerRef`. Submit button has `shrink-0` and remains fully accessible and scrollable.
+
+4. **Post-Submission Thank You Redirect (`/thank-you`)**:
+   - All Enquiry forms (`EnquiryModal`, `CallbackForm`, `SubmitProjectForm`, `CallbackSection`, `TalkToOperationsForm`) and the Booked Visit modal (`ScheduleVisitModal`) call `grantThankYouAccess` (`src/lib/thank-you.ts`) on `res.ok` and navigate using `router.replace("/thank-you")`.
+   - `/thank-you` (`src/app/thank-you/page.tsx` + `src/components/thank-you/ThankYouContent.tsx`) verifies valid temporary `sessionStorage` access (redirecting direct visitors to `/`), shows a 10-second confirmation countdown, and returns the user to their originating `returnTo` path via `router.replace(...)` after clearing access so browser history does not reopen `/thank-you`.

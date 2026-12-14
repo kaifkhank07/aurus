@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import useMasterStore from "@/store/useMasterStore";
 import { extractApiErrorMessage } from "@/lib/client-error";
+import { grantThankYouAccess } from "@/lib/thank-you";
 
 export interface ScheduleVisitModalProps {
   isOpen: boolean;
@@ -54,6 +56,7 @@ export function ScheduleVisitModal({
   initialCity = "",
   residenceLocation = "",
 }: ScheduleVisitModalProps) {
+  const router = useRouter();
   const { publicCities, fetchPublicCities } = useMasterStore();
 
   const [fullName, setFullName] = useState("");
@@ -212,11 +215,24 @@ export function ScheduleVisitModal({
         return;
       }
 
-      setIsSubmitted(true);
+      grantThankYouAccess({
+        type: "booked-visit",
+        name: fullName.trim(),
+        city: hostelCity.trim(),
+        visitDate: wantToVisit,
+      });
 
-      setTimeout(() => {
-        handleClose();
-      }, 2000);
+      setFullName("");
+      setPhone("");
+      setEmail("");
+      setCollegeName("");
+      setHostelCity(initialCity || residenceLocation || "");
+      setWantToVisit("");
+      setAgreed(false);
+      setErrorMessage(null);
+      setIsSubmitted(false);
+      onClose();
+      router.replace("/thank-you");
     } catch {
       setErrorMessage("Something went wrong. Please try again.");
     } finally {
