@@ -105,7 +105,11 @@ export default async function DynamicCityPage({ params }: PageProps) {
   return (
     <main>
       {/* Dynamic City Hero */}
-      <CityHero citySlug={citySlug} />
+      <CityHero
+        citySlug={citySlug}
+        cityName={footer?.cityName}
+        chapterCount={footer?.hostelsCount}
+      />
 
       {/* Dynamic Filter Bar & Residences Grid */}
       <CityResidenceContent citySlug={citySlug} />

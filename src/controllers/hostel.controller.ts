@@ -13,6 +13,7 @@ import { Institute, IInstituteDocument } from "@/models/institute.model";
 import { RentFrequency, IRentFrequencyDocument } from "@/models/rent-frequency.model";
 import { authenticateAdmin } from "@/middleware/admin-auth";
 import { generateUniqueSlug, createBaseSlug } from "@/lib/slug";
+import { resolveTenantTypesForWing } from "@/lib/gender-wing";
 import {
   apiSuccess,
   apiError,
@@ -1219,9 +1220,14 @@ export async function listPublic(request: NextRequest): Promise<NextResponse> {
       filter["location.city"] = new mongoose.Types.ObjectId(cityId);
     }
 
-    // Tenant type filtering
+    // Tenant type filtering (girls -> girls + co-ed, boys -> boys + co-ed, co-ed -> co-ed)
     if (tenantType) {
-      filter.tenantType = tenantType;
+      const allowedTenantTypes = resolveTenantTypesForWing(tenantType);
+      filter.tenantType = allowedTenantTypes
+        ? allowedTenantTypes.length === 1
+          ? allowedTenantTypes[0]
+          : { $in: allowedTenantTypes }
+        : tenantType;
     }
 
     // Occupancy filtering

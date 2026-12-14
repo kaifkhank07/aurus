@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Container, Eyebrow } from "@/components/ui/Primitives";
 import { Heading } from "@/components/utils/Heading";
 import { ViewReveal } from "@/components/animation";
 import { PublicCity } from "@/types/city.types";
 import { useCitySeoStore } from "@/store/useCitySeoStore";
+import { filterHostelsByRouteParams } from "@/lib/hostel-filters";
 
 interface CityHeroProps {
   city?: PublicCity;
@@ -16,6 +17,12 @@ interface CityHeroProps {
   description?: string;
   /** City name already known on the server, so the first render is correct */
   cityName?: string;
+  /** Optional server-rendered chapter count (filtered by route params when applicable) */
+  chapterCount?: number;
+  /** Optional page-level filters to keep client chip count aligned with the listing */
+  gender?: string;
+  localitySlug?: string;
+  instituteSlug?: string;
 }
 
 export function CityHero({
@@ -24,8 +31,19 @@ export function CityHero({
   heading,
   description,
   cityName: cityNameProp,
+  chapterCount: chapterCountProp,
+  gender,
+  localitySlug,
+  instituteSlug,
 }: CityHeroProps) {
-  const { currentCity, fetchCityDetails } = useCitySeoStore();
+  const {
+    currentCity,
+    cityDetailsHostels,
+    cityHostels,
+    loadedDetailsCitySlug,
+    loadedHostelsCitySlug,
+    fetchCityDetails,
+  } = useCitySeoStore();
 
   const targetSlug = (citySlug || city?.slug || "").toLowerCase().trim();
 
@@ -41,11 +59,53 @@ export function CityHero({
     ? targetSlug.charAt(0).toUpperCase() + targetSlug.slice(1).replace(/-/g, " ")
     : "City";
   const cityName = activeCity?.name || activeCity?.city || cityNameProp || fallbackName;
-  const chapterCount =
-    activeCity?.hostels?.length ??
-    (activeCity as unknown as { count?: number; activeHostelsCount?: number })?.count ??
-    (activeCity as unknown as { count?: number; activeHostelsCount?: number })?.activeHostelsCount ??
-    0;
+
+  const hasPageFilters = Boolean(gender || localitySlug || instituteSlug);
+  const isCityDetailsLoaded = loadedDetailsCitySlug === targetSlug;
+  const isCityHostelsLoaded = loadedHostelsCitySlug === targetSlug;
+
+  const chapterCount = useMemo(() => {
+    if (hasPageFilters) {
+      if (isCityDetailsLoaded || isCityHostelsLoaded) {
+        const source = isCityDetailsLoaded ? cityDetailsHostels : cityHostels;
+        return filterHostelsByRouteParams(source, {
+          gender,
+          localitySlug,
+          instituteSlug,
+        }).length;
+      }
+      return chapterCountProp ?? 0;
+    }
+
+    if (activeCity?.hostels && activeCity.hostels.length > 0) {
+      return activeCity.hostels.length;
+    }
+    if (isCityDetailsLoaded) {
+      return cityDetailsHostels.length;
+    }
+    if (isCityHostelsLoaded) {
+      return cityHostels.length;
+    }
+    if (typeof chapterCountProp === "number") {
+      return chapterCountProp;
+    }
+    return (
+      (activeCity as unknown as { count?: number; activeHostelsCount?: number })?.count ??
+      (activeCity as unknown as { count?: number; activeHostelsCount?: number })?.activeHostelsCount ??
+      0
+    );
+  }, [
+    hasPageFilters,
+    isCityDetailsLoaded,
+    isCityHostelsLoaded,
+    cityDetailsHostels,
+    cityHostels,
+    gender,
+    localitySlug,
+    instituteSlug,
+    chapterCountProp,
+    activeCity,
+  ]);
 
   return (
     <section className="pt-8 sm:pt-12 lg:pt-16 pb-4 sm:pb-6">

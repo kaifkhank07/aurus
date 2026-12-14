@@ -25,6 +25,7 @@ import {
 } from "@/validations/city-seo.validation";
 import { PublicCity } from "@/types/city.types";
 import { SafeHostel } from "@/types/hostel.types";
+import { resolveTenantTypesForWing } from "@/lib/gender-wing";
 import {
   CitySeoLocalityItem,
   CitySeoInstituteItem,
@@ -315,9 +316,14 @@ export async function getHostelsForCity(
       isActive: true,
     };
 
-    // Filter: tenantType
+    // Filter: tenantType (girls -> girls + co-ed, boys -> boys + co-ed, co-ed -> co-ed)
     if (query.tenantType) {
-      filter.tenantType = query.tenantType;
+      const allowedTenantTypes = resolveTenantTypesForWing(query.tenantType);
+      filter.tenantType = allowedTenantTypes
+        ? allowedTenantTypes.length === 1
+          ? allowedTenantTypes[0]
+          : { $in: allowedTenantTypes }
+        : query.tenantType;
     }
 
     // Filter: occupancy
@@ -488,7 +494,7 @@ export async function getHostelsForCity(
 
     const skip = (query.page - 1) * query.limit;
 
-    const [docs, total] = await Promise.all([
+    const [docs, total, allCityHostels] = await Promise.all([
       Hostel.find(filter)
         .populate("location.city", "city state country slug")
         .populate("location.locality", "name slug")
@@ -503,13 +509,24 @@ export async function getHostelsForCity(
         .limit(query.limit)
         .lean(),
       Hostel.countDocuments(filter),
+      Hostel.find({
+        "location.city": cityDoc._id,
+        isActive: true,
+      })
+        .select("title slug")
+        .sort({ title: 1 })
+        .lean(),
     ]);
 
     const totalPages = Math.ceil(total / query.limit) || 1;
     const items: SafeHostel[] = docs.map(formatSafeHostel);
+    const cityHostelSummaries = allCityHostels.map((h: any) => ({
+      name: (h.title || "").trim(),
+      slug: (h.slug || "").trim(),
+    }));
 
     const result: CitySeoPaginatedHostels = {
-      city: formatPublicCity(cityDoc),
+      city: formatPublicCity(cityDoc, cityHostelSummaries),
       items,
       total,
       page: query.page,

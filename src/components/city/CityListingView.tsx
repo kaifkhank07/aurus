@@ -26,7 +26,11 @@ export async function CityListingView({
   cityName,
 }: CityListingViewProps) {
   const normCitySlug = (citySlug || "").toLowerCase().trim();
-  const footer = await getCityFooterColumns(normCitySlug);
+  const footer = await getCityFooterColumns(normCitySlug, {
+    gender,
+    localitySlug,
+    instituteSlug,
+  });
   const resolvedCityName = cityName || footer?.cityName || legacy?.cityName || "";
   const seo = listingSeoContent(legacy, resolvedCityName);
 
@@ -36,6 +40,10 @@ export async function CityListingView({
       <CityHero
         citySlug={normCitySlug}
         cityName={resolvedCityName}
+        chapterCount={footer?.hostelsCount}
+        gender={gender}
+        localitySlug={localitySlug}
+        instituteSlug={instituteSlug}
         heading={seo.h1}
         description={seo.intro}
       />

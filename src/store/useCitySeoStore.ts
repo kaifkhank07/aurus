@@ -332,8 +332,19 @@ export const useCitySeoStore = create<CitySeoState>((set, get) => ({
             hasPrevPage: (rawData.page ?? 1) > 1,
           };
 
+          const existingCity = get().currentCity;
+          const incomingCity = rawData.city;
+          const mergedCity =
+            incomingCity &&
+            existingCity &&
+            existingCity.slug?.toLowerCase() === incomingCity.slug?.toLowerCase() &&
+            (!incomingCity.hostels || incomingCity.hostels.length === 0) &&
+            (existingCity.hostels?.length ?? 0) > 0
+              ? { ...incomingCity, hostels: existingCity.hostels }
+              : incomingCity || existingCity;
+
           set({
-            currentCity: rawData.city || get().currentCity,
+            currentCity: mergedCity,
             cityHostels: items,
             cityHostelsPagination: pagination,
             isLoadingCityHostels: false,

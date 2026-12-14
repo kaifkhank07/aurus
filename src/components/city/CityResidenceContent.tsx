@@ -8,6 +8,15 @@ import { PublicCity } from "@/types/city.types";
 import { SafeHostel } from "@/types/hostel.types";
 import { useMasterStore } from "@/store/useMasterStore";
 import { useCitySeoStore } from "@/store/useCitySeoStore";
+import {
+  GENDER_WING_OPTIONS,
+  genderToWingOption,
+  matchesGenderWing,
+} from "@/lib/gender-wing";
+import {
+  matchesInstituteSlug,
+  matchesLocalitySlug,
+} from "@/lib/hostel-filters";
 
 function ChevronDown({ className = "" }: { className?: string }) {
   return (
@@ -33,13 +42,6 @@ interface CityResidenceContentProps {
   instituteSlug?: string;
 }
 
-const genderWingOptions = [
-  "All Wings (Girls / Boys / Co-ed)",
-  "Girls Only",
-  "Boys Only",
-  "Co-ed Living",
-];
-
 export function CityResidenceContent({
   city,
   citySlug,
@@ -48,15 +50,10 @@ export function CityResidenceContent({
   localitySlug,
   instituteSlug,
 }: CityResidenceContentProps) {
-  const initialGender = useMemo(() => {
-    if (gender?.toLowerCase() === "girls") return "Girls Only";
-    if (gender?.toLowerCase() === "boys") return "Boys Only";
-    if (gender?.toLowerCase() === "co-ed") return "Co-ed Living";
-    return "All Wings (Girls / Boys / Co-ed)";
-  }, [gender]);
+  const initialGender = useMemo(() => genderToWingOption(gender), [gender]);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedGender, setSelectedGender] = useState(initialGender);
+  const [selectedGender, setSelectedGender] = useState<string>(initialGender);
   const [selectedOccupancy, setSelectedOccupancy] = useState("All Occupancies");
 
   // Keep selectedGender in sync if prop changes
@@ -176,12 +173,9 @@ export function CityResidenceContent({
         }
       }
 
-      // 2. Gender Wing Filter
-      if (selectedGender !== "All Wings (Girls / Boys / Co-ed)") {
-        const tenant = (hostel.tenantType || "").toLowerCase().trim();
-        if (selectedGender === "Girls Only" && tenant !== "girls") return false;
-        if (selectedGender === "Boys Only" && tenant !== "boys") return false;
-        if (selectedGender === "Co-ed Living" && tenant !== "co-ed") return false;
+      // 2. Gender Wing Filter (Girls -> girls + co-ed, Boys -> boys + co-ed, Co-ed -> co-ed)
+      if (!matchesGenderWing(hostel.tenantType, selectedGender)) {
+        return false;
       }
 
       // 3. Occupancy Filter
@@ -211,46 +205,13 @@ export function CityResidenceContent({
       }
 
       // 4. Locality Filter (strictly when localitySlug is provided; does not treat locality as an institute)
-      if (localitySlug) {
-        const normLocSlug = localitySlug.toLowerCase().trim();
-        const rawLocList = Array.isArray(hostel.location?.locality)
-          ? hostel.location.locality
-          : hostel.location?.locality
-            ? [hostel.location.locality]
-            : [];
-        const matchesLoc = rawLocList.some((rawLoc) => {
-          if (typeof rawLoc === "object" && rawLoc !== null) {
-            const locObj = rawLoc as { slug?: string; id?: string; _id?: string };
-            return (
-              (locObj.slug || "").toLowerCase().trim() === normLocSlug ||
-              String(locObj.id || locObj._id || "").toLowerCase() === normLocSlug
-            );
-          }
-          if (typeof rawLoc === "string") {
-            return rawLoc.toLowerCase().trim() === normLocSlug;
-          }
-          return false;
-        });
-        if (!matchesLoc) return false;
+      if (!matchesLocalitySlug(hostel, localitySlug)) {
+        return false;
       }
 
       // 5. Institute Filter (strictly when instituteSlug is provided; does not treat institute as a locality)
-      if (instituteSlug) {
-        const normInstSlug = instituteSlug.toLowerCase().trim();
-        const rawInstitutes = Array.isArray(hostel.institute) ? hostel.institute : [];
-        const matchesInst = rawInstitutes.some((inst) => {
-          if (typeof inst === "object" && inst !== null) {
-            return (
-              (inst.slug || "").toLowerCase().trim() === normInstSlug ||
-              String(inst.id || (inst as any)._id || "").toLowerCase() === normInstSlug
-            );
-          }
-          if (typeof inst === "string") {
-            return inst.toLowerCase().trim() === normInstSlug;
-          }
-          return false;
-        });
-        if (!matchesInst) return false;
+      if (!matchesInstituteSlug(hostel, instituteSlug)) {
+        return false;
       }
 
       return true;
@@ -297,7 +258,7 @@ export function CityResidenceContent({
                     onChange={(e) => setSelectedGender(e.target.value)}
                     className="w-full h-[46px] rounded-xl border border-ink/10 bg-[#F5F3EE] px-4 pr-9 text-[13px] text-ink appearance-none cursor-pointer outline-none transition-all duration-200 focus:border-ink/50 focus:bg-[#F5F3EE]"
                   >
-                    {genderWingOptions.map((wing) => (
+                    {GENDER_WING_OPTIONS.map((wing) => (
                       <option key={wing} value={wing}>
                         {wing}
                       </option>

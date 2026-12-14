@@ -3,6 +3,8 @@ import connectToDatabase from "@/lib/mongodb";
 import { City } from "@/models/city.model";
 import { Locality } from "@/models/locality.model";
 import { Institute } from "@/models/institute.model";
+import { Hostel } from "@/models/hostel.model";
+import { resolveTenantTypesForWing } from "@/lib/gender-wing";
 import type { FooterLinkColumn } from "@/data/city/cityFooterLinks";
 import {
   LEGACY_OG_IMAGE,
@@ -402,10 +404,23 @@ export async function legacyRedirectForSubSlug(
   return listingPath(prefix, resolution.type, resolution.city.slug, dbSlug);
 }
 
-/** Server-side data for the SEO footer link columns of a city. */
+export interface CityChapterCountFilters {
+  gender?: string;
+  localitySlug?: string;
+  instituteSlug?: string;
+}
+
+/** Server-side data for the SEO footer link columns and filtered chapter count of a city. */
 export async function getCityFooterColumns(
-  rawCitySlug: string
-): Promise<{ cityName: string; columns: FooterLinkColumn[] } | null> {
+  rawCitySlug: string,
+  filters?: CityChapterCountFilters
+): Promise<{
+  cityName: string;
+  state?: string;
+  country?: string;
+  hostelsCount: number;
+  columns: FooterLinkColumn[];
+} | null> {
   try {
     const citySlug = decodeURIComponent(rawCitySlug || "").toLowerCase().trim();
     await connectToDatabase();
@@ -413,12 +428,59 @@ export async function getCityFooterColumns(
     if (!cityDoc) return null;
 
     const [localities, institutes] = await Promise.all([
-      Locality.find({ city: cityDoc._id, isActive: true }).select("name slug").sort({ name: 1 }).lean(),
-      Institute.find({ city: cityDoc._id, isActive: true }).select("name slug").sort({ name: 1 }).lean(),
+      Locality.find({ city: cityDoc._id, isActive: true }).select("name slug _id").sort({ name: 1 }).lean(),
+      Institute.find({ city: cityDoc._id, isActive: true }).select("name slug _id").sort({ name: 1 }).lean(),
     ]);
+
+    // Compute exact chapter count matching any active page-level filters (gender, locality, institute)
+    let hostelsCount = 0;
+    const hostelFilter: Record<string, unknown> = {
+      "location.city": cityDoc._id,
+      isActive: true,
+    };
+    let impossibleFilter = false;
+
+    if (filters?.gender) {
+      const allowedTenantTypes = resolveTenantTypesForWing(filters.gender);
+      if (allowedTenantTypes) {
+        hostelFilter.tenantType =
+          allowedTenantTypes.length === 1 ? allowedTenantTypes[0] : { $in: allowedTenantTypes };
+      }
+    }
+
+    if (filters?.localitySlug) {
+      const normLocSlug = filters.localitySlug.toLowerCase().trim();
+      const matchedLoc = localities.find(
+        (l) => (l.slug || "").toLowerCase().trim() === normLocSlug
+      );
+      if (!matchedLoc) {
+        impossibleFilter = true;
+      } else {
+        hostelFilter["location.locality"] = matchedLoc._id;
+      }
+    }
+
+    if (filters?.instituteSlug) {
+      const normInstSlug = filters.instituteSlug.toLowerCase().trim();
+      const matchedInst = institutes.find(
+        (i) => (i.slug || "").toLowerCase().trim() === normInstSlug
+      );
+      if (!matchedInst) {
+        impossibleFilter = true;
+      } else {
+        hostelFilter.institute = matchedInst._id;
+      }
+    }
+
+    if (!impossibleFilter) {
+      hostelsCount = await Hostel.countDocuments(hostelFilter);
+    }
 
     return {
       cityName: cityDoc.city,
+      state: cityDoc.state,
+      country: cityDoc.country,
+      hostelsCount,
       columns: buildCityFooterColumns(
         cityDoc.city,
         citySlug,

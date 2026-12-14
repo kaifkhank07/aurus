@@ -8,6 +8,7 @@ import { useHostelAndEnquiryStore } from "@/store/useHostelAndEnquiryStore";
 import { useMasterStore } from "@/store/useMasterStore";
 import { ResidenceFilterBar } from "./ResidenceFilterBar";
 import { ResidenceCard } from "./ResidenceCard";
+import { GENDER_WING_OPTIONS, matchesGenderWing } from "@/lib/gender-wing";
 
 export function ExploreResidences() {
   const {
@@ -25,8 +26,8 @@ export function ExploreResidences() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState("All Cities");
-  const [selectedGender, setSelectedGender] = useState(
-    "All Wings (Girls / Boys / Co-ed)"
+  const [selectedGender, setSelectedGender] = useState<string>(
+    GENDER_WING_OPTIONS[0]
   );
   const [selectedOccupancy, setSelectedOccupancy] = useState("All Occupancies");
 
@@ -40,7 +41,7 @@ export function ExploreResidences() {
   const resetFilters = () => {
     setSearchQuery("");
     setSelectedCity("All Cities");
-    setSelectedGender("All Wings (Girls / Boys / Co-ed)");
+    setSelectedGender(GENDER_WING_OPTIONS[0]);
     setSelectedOccupancy("All Occupancies");
   };
 
@@ -125,18 +126,9 @@ export function ExploreResidences() {
         }
       }
 
-      // 3. Gender Wing Filter
-      if (selectedGender !== "All Wings (Girls / Boys / Co-ed)") {
-        const tenant = (hostel.tenantType || "").toLowerCase().trim();
-        if (selectedGender === "Girls Only" && tenant !== "girls") {
-          return false;
-        }
-        if (selectedGender === "Boys Only" && tenant !== "boys") {
-          return false;
-        }
-        if (selectedGender === "Co-ed Living" && tenant !== "co-ed") {
-          return false;
-        }
+      // 3. Gender Wing Filter (Girls -> girls + co-ed, Boys -> boys + co-ed, Co-ed -> co-ed)
+      if (!matchesGenderWing(hostel.tenantType, selectedGender)) {
+        return false;
       }
 
       // 4. Occupancy Option Filter

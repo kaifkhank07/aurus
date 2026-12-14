@@ -3,6 +3,9 @@
 import { ViewReveal } from "../animation";
 import { PublicCity } from "@/types/city.types";
 import { SafeOccupancy } from "@/types/occupancy.types";
+import { GENDER_WING_OPTIONS } from "@/lib/gender-wing";
+
+export { GENDER_WING_OPTIONS };
 
 function ChevronDown({ className = "" }: { className?: string }) {
   return (
@@ -22,13 +25,6 @@ function ChevronDown({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-
-export const GENDER_WING_OPTIONS = [
-  "All Wings (Girls / Boys / Co-ed)",
-  "Girls Only",
-  "Boys Only",
-  "Co-ed Living",
-] as const;
 
 export interface ResidenceFilterBarProps {
   searchQuery: string;
