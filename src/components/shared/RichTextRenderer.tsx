@@ -40,6 +40,14 @@ function sanitizeRichHtml(html: string): string {
     return `<a ${newAttrs.trim()}>`;
   });
 
+  // Normalize non-breaking spaces in prose so words wrap at word boundaries instead
+  // of splitting mid-word, while preserving lone-spacer block elements (<p>&nbsp;</p>).
+  clean = clean.replace(
+    /(<(?:p|div|h[1-6]|li|td|th|blockquote)\b[^>]*>)\s*(?:&nbsp;|&#160;|&#x0*a0;|\u00a0)+\s*(<\/(?:p|div|h[1-6]|li|td|th|blockquote)>)|(<[^>]*>)|(?:&nbsp;|&#160;|&#x0*a0;|\u00a0)+/gi,
+    (_match, openSpacer, closeSpacer, tag) =>
+      openSpacer ? `${openSpacer}&nbsp;${closeSpacer}` : tag ? tag : " "
+  );
+
   return clean;
 }
 
@@ -48,7 +56,7 @@ export default function RichTextRenderer({
   className = "",
   fallback = "",
 }: RichTextRendererProps) {
-  const raw = (content ?? "").trim() || fallback;
+  const raw = (content ?? "").replace(/\u00a0/g, " ").trim() || fallback;
 
   if (!raw) return null;
 
