@@ -24,7 +24,8 @@ export function CallYouBack() {
   const data = callYouBackData;
 
   return (
-    <section className="py-10 sm:py-14 lg:py-18">
+    // <section className="py-10 sm:py-14 lg:py-18">
+    <section className="py-10 pt-4 sm:py-14 sm:pt-8 lg:py-18 lg:pt-10">
       <Container>
         {/* Eyebrow & Section Heading */}
         <p className="font-mono uppercase text-[10px] sm:text-[11px] lg:text-[14px] text-muted mb-3 block">

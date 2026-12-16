@@ -166,7 +166,7 @@ export function ExploreResidences() {
   }, [publicHostels, searchQuery, selectedCity, selectedGender, selectedOccupancy]);
 
   return (
-    <section className="py-8 sm:py-12 lg:py-16">
+    <section className="py-8 pt-4 sm:py-12 sm:pt-8 lg:py-16 lg:pt-10">
       <Container className="space-y-4 sm:space-y-8 lg:space-y-12">
         {/* Heading & Subtitle */}
         <div>

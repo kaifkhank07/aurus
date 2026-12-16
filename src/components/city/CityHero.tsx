@@ -108,7 +108,8 @@ export function CityHero({
   ]);
 
   return (
-    <section className="pt-8 sm:pt-12 lg:pt-16 pb-4 sm:pb-6">
+    // <section className="pt-8 sm:pt-12 lg:pt-16 pb-4 sm:pb-6">
+    <section className="pt-4 sm:pt-8 lg:pt-10 pb-4 sm:pb-6">
       <Container className="space-y-4 sm:space-y-6">
         <ViewReveal duration={800}>
           <div className="flex flex-wrap items-center justify-between gap-3">

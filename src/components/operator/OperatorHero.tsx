@@ -12,7 +12,8 @@ export function OperatorHero() {
   const { handleScroll } = useScrollNavigation();
 
   return (
-    <section className="pt-8 sm:pt-12 lg:pt-16 pb-4 sm:pb-6 lg:pb-8">
+    // <section className="pt-8 sm:pt-12 lg:pt-16 pb-4 sm:pb-6 lg:pb-8">
+    <section className="pt-4 sm:pt-8 lg:pt-10 pb-4 sm:pb-6 lg:pb-8">
       <Container className="space-y-4 sm:space-y-6 lg:space-y-8">
         {/* Hero Title & Subtitle */}
         <div>

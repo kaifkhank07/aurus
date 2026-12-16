@@ -104,7 +104,8 @@ export function BlogDetail({
 
   if (isLoading) {
     return (
-      <article className={`pt-6 sm:pt-10 lg:pt-14 pb-8 sm:pb-12 ${className}`}>
+      // <article className={`pt-6 sm:pt-10 lg:pt-14 pb-8 sm:pb-12 ${className}`}>
+      <article className={`pt-4 sm:pt-8 lg:pt-10 pb-8 sm:pb-12 ${className}`}>
         <Container>
           <div className="py-24 text-center">
             <p className="font-mono text-xs uppercase tracking-[2px] text-muted animate-pulse">
@@ -118,7 +119,7 @@ export function BlogDetail({
 
   if (!blog) {
     return (
-      <article className={`pt-6 sm:pt-10 lg:pt-14 pb-8 sm:pb-12 ${className}`}>
+      <article className={`pt-4 sm:pt-8 lg:pt-10 pb-8 sm:pb-12 ${className}`}>
         <Container>
           <div className="py-24 text-center space-y-4">
             <h1 className="font-serif text-2xl sm:text-3xl text-ink">Article Not Found</h1>
@@ -147,7 +148,7 @@ export function BlogDetail({
   const imageUrl = blog.image?.url || "/images/blog01.png";
 
   return (
-    <article className={`pt-6 sm:pt-10 lg:pt-14 pb-8 sm:pb-12 ${className}`}>
+    <article className={`pt-4 sm:pt-8 lg:pt-10 pb-8 sm:pb-12 ${className}`}>
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-start">
           {/* Left Column: Back Link */}

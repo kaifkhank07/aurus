@@ -10,7 +10,7 @@ import { aboutStoryData } from "@/data/about/story";
 
 export function AboutHero() {
   return (
-    <section className="py-8 sm:py-12 lg:py-16">
+    <section className="py-8 pt-4 sm:py-12 sm:pt-8 lg:py-16 lg:pt-10">
       <Container className="space-y-4 sm:space-y-8">
         {/* Top Hero Header: Title & Mission Subtitle */}
         <Heading
@@ -19,7 +19,7 @@ export function AboutHero() {
           title2={aboutHeroData.titleAccent}
           className="uppercase max-w-[18ch] sm:max-w-3xl lg:max-w-4xl"
         />
-        
+
         <p className="max-w-[44ch] font-sans font-regular text-[15px] sm:text-[17px] lg:text-[19px] leading-[1.45] tracking-[-0.025em] text-muted">
           {aboutHeroData.body}
         </p>

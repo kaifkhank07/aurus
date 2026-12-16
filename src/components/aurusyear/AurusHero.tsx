@@ -6,7 +6,7 @@ import { Heading } from "../utils/Heading";
 
 export function AurusHero() {
   return (
-    <section className="py-8 sm:py-12 lg:py-16">
+    <section className="py-8 pt-4 sm:py-12 sm:pt-8 lg:py-16 lg:pt-10">
       <Container className="space-y-4 sm:space-y-6 lg:space-y-10">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           {/* Right Stats Box */}
