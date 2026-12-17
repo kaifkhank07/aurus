@@ -7,6 +7,7 @@ import { Btn, FormField, TextInput } from "../ui/AdminUI";
 import RichTextEditor, { isQuillEmpty } from "../ui/RichTextEditor";
 import Icon from "../ui/AdminIcons";
 import { SafeHostel, TenantType, TENANT_TYPES } from "@/types/hostel.types";
+import { IFileOption } from "@/types/general.types";
 import { SafeLocality } from "@/types/locality.types";
 import { SafeInstitute } from "@/types/institute.types";
 import { getMediaUrl } from "@/lib/media";
@@ -139,6 +140,9 @@ export default function EditHostel({
   const [newFrontFile, setNewFrontFile] = useState<File | null>(null);
   const [newFrontPreview, setNewFrontPreview] = useState<string | null>(null);
 
+  const [existingGalleryImages, setExistingGalleryImages] = useState<IFileOption[]>(
+    hostel?.galleryImages || []
+  );
   const [newGalleryFiles, setNewGalleryFiles] = useState<File[]>([]);
   const [newGalleryPreviews, setNewGalleryPreviews] = useState<string[]>([]);
 
@@ -465,6 +469,11 @@ export default function EditHostel({
       setNewGalleryFiles((prev) => [...prev, ...validFiles]);
       setNewGalleryPreviews((prev) => [...prev, ...newUrls]);
     }
+    e.target.value = "";
+  };
+
+  const handleRemoveExistingGalleryImage = (index: number) => {
+    setExistingGalleryImages((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleRemoveNewGalleryImage = (index: number) => {
@@ -609,9 +618,32 @@ export default function EditHostel({
     if (newBrochureFile) formData.append("brochure", newBrochureFile);
     if (removeBrochure) formData.append("brochure", "null");
 
-    newGalleryFiles.forEach((file) => {
-      formData.append("galleryImages", file);
-    });
+    const originalGallery = hostel.galleryImages || [];
+    const hasGalleryChanges =
+      newGalleryFiles.length > 0 ||
+      existingGalleryImages.length !== originalGallery.length ||
+      existingGalleryImages.some(
+        (img, idx) => img.publickey !== originalGallery[idx]?.publickey
+      );
+
+    if (hasGalleryChanges) {
+      if (existingGalleryImages.length === 0 && newGalleryFiles.length === 0) {
+        formData.append("galleryImages", "[]");
+      } else {
+        existingGalleryImages.forEach((img) => {
+          formData.append(
+            "galleryImages",
+            JSON.stringify({
+              url: img.url || getMediaUrl(img.publickey) || "",
+              publickey: img.publickey,
+            })
+          );
+        });
+        newGalleryFiles.forEach((file) => {
+          formData.append("galleryImages", file);
+        });
+      }
+    }
 
     // SEO Metadata
     const keywords = metaKeywordsInput.split(",").map((k) => k.trim()).filter(Boolean);
@@ -1440,7 +1472,7 @@ export default function EditHostel({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Property Photo Gallery
+                    Property Photo Gallery ({existingGalleryImages.length + newGalleryPreviews.length} Photos)
                   </label>
                   <label className="text-xs font-bold text-orange-600 hover:underline cursor-pointer flex items-center gap-1">
                     <Icon name="plus" size={12} />
@@ -1455,30 +1487,49 @@ export default function EditHostel({
                   </label>
                 </div>
 
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-                  {(hostel.galleryImages || []).map((img, idx) => {
-                    const u = getMediaUrl(img.url || img.publickey);
-                    return (
-                      <div key={`existing-${idx}`} className="relative aspect-video rounded-xl border border-slate-200 overflow-hidden group">
+                {existingGalleryImages.length > 0 || newGalleryPreviews.length > 0 ? (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                    {existingGalleryImages.map((img, idx) => {
+                      const u = getMediaUrl(img.url || img.publickey);
+                      return (
+                        <div key={`existing-${img.publickey || idx}`} className="relative aspect-video rounded-xl border border-slate-200 overflow-hidden group">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={u || undefined} alt={`Existing Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveExistingGalleryImage(idx)}
+                            disabled={isSubmitting}
+                            title="Remove gallery photo"
+                            aria-label={`Remove existing gallery photo ${idx + 1}`}
+                            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-slate-900/80 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+                          >
+                            <Icon name="x" size={11} />
+                          </button>
+                        </div>
+                      );
+                    })}
+                    {newGalleryPreviews.map((url, idx) => (
+                      <div key={`new-${idx}`} className="relative aspect-video rounded-xl border border-orange-300 overflow-hidden group">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={u || undefined} alt={`Existing Gallery ${idx}`} className="w-full h-full object-cover" />
+                        <img src={url} alt={`New Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveNewGalleryImage(idx)}
+                          disabled={isSubmitting}
+                          title="Remove new gallery photo"
+                          aria-label={`Remove new gallery photo ${idx + 1}`}
+                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-slate-900/80 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+                        >
+                          <Icon name="x" size={11} />
+                        </button>
                       </div>
-                    );
-                  })}
-                  {newGalleryPreviews.map((url, idx) => (
-                    <div key={`new-${idx}`} className="relative aspect-video rounded-xl border border-orange-300 overflow-hidden group">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={url} alt={`New Gallery ${idx}`} className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveNewGalleryImage(idx)}
-                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-slate-900/80 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer"
-                      >
-                        <Icon name="x" size={11} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="border border-dashed border-slate-200 rounded-xl p-6 text-center text-xs text-slate-400">
+                    No gallery photos added yet. Upload interior, dining, and bathroom photos.
+                  </div>
+                )}
                 {clientErrors.galleryImages && (
                   <p className="text-xs font-semibold text-rose-500 mt-1.5">{clientErrors.galleryImages}</p>
                 )}

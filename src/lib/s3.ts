@@ -708,7 +708,11 @@ export async function parseRequestBody(request: NextRequest): Promise<Record<str
       };
 
       if (rawKey.endsWith("[]") || cleanKey === "galleryImages") {
-        body[cleanKey] = nonNullValues.map(parseSingleValue);
+        const parsedValues = nonNullValues.map(parseSingleValue);
+        body[cleanKey] =
+          parsedValues.length === 1 && Array.isArray(parsedValues[0])
+            ? parsedValues[0]
+            : parsedValues;
       } else if (nonNullValues.length > 1) {
         body[cleanKey] = nonNullValues.map(parseSingleValue);
       } else {

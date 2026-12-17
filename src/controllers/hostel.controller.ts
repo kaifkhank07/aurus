@@ -540,6 +540,19 @@ function normalizeObjectField<T>(field: unknown): T | undefined {
   return field as T;
 }
 
+async function resolveGalleryImagesInput(
+  galleryImages: unknown
+): Promise<unknown> {
+  if (galleryImages === undefined) return undefined;
+  const normalized =
+    galleryImages === null
+      ? []
+      : typeof galleryImages === "string"
+        ? (normalizeObjectField(galleryImages) ?? galleryImages)
+        : galleryImages;
+  return uploadMultipleS3Files(normalized, "hostels");
+}
+
 /**
  * POST /api/admin/hostels
  * Creates a new Hostel with backend-managed slug and relationship verification
@@ -580,8 +593,8 @@ export async function create(request: NextRequest): Promise<NextResponse> {
     if (body.brochure) {
       body.brochure = await uploadS3File(body.brochure, "hostels");
     }
-    if (body.galleryImages) {
-      body.galleryImages = await uploadMultipleS3Files(body.galleryImages, "hostels");
+    if (body.galleryImages !== undefined) {
+      body.galleryImages = await resolveGalleryImagesInput(body.galleryImages);
     }
 
     const validated = createHostelSchema.parse(body);
@@ -820,8 +833,8 @@ export async function update(
     if (body.brochure) {
       body.brochure = await uploadS3File(body.brochure, "hostels");
     }
-    if (body.galleryImages) {
-      body.galleryImages = await uploadMultipleS3Files(body.galleryImages, "hostels");
+    if (body.galleryImages !== undefined) {
+      body.galleryImages = await resolveGalleryImagesInput(body.galleryImages);
     }
 
     const validated = updateHostelSchema.parse(body);
@@ -1061,19 +1074,26 @@ export async function update(
       "rent.frequency",
     ]);
 
-    // Clean up replaced S3 files
-    const keysToDelete: string[] = [];
-    if (validated.frontImage !== undefined && oldFrontImageKey && oldFrontImageKey !== validated.frontImage.publickey) {
-      keysToDelete.push(oldFrontImageKey);
+    // Clean up replaced/removed S3 files that are no longer used on this hostel
+    const stillUsedOnThisHostel = new Set<string>(
+      [
+        hostel.frontImage?.publickey,
+        hostel.brochure?.publickey,
+        ...(hostel.galleryImages || []).map((img) => img.publickey),
+      ].filter((k): k is string => Boolean(k))
+    );
+
+    const keysToDelete = new Set<string>();
+    if (validated.frontImage !== undefined && oldFrontImageKey && !stillUsedOnThisHostel.has(oldFrontImageKey)) {
+      keysToDelete.add(oldFrontImageKey);
     }
-    if (validated.brochure !== undefined && oldBrochureKey && oldBrochureKey !== validated.brochure?.publickey) {
-      keysToDelete.push(oldBrochureKey);
+    if (validated.brochure !== undefined && oldBrochureKey && !stillUsedOnThisHostel.has(oldBrochureKey)) {
+      keysToDelete.add(oldBrochureKey);
     }
     if (validated.galleryImages !== undefined) {
-      const newGalleryKeys = new Set(validated.galleryImages.map((img) => img.publickey));
       for (const k of oldGalleryKeys) {
-        if (!newGalleryKeys.has(k)) {
-          keysToDelete.push(k);
+        if (k && !stillUsedOnThisHostel.has(k)) {
+          keysToDelete.add(k);
         }
       }
     }
