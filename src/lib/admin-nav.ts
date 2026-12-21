@@ -19,6 +19,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/booked-visit", label: "Booked Visits", icon: "calendar", mobile: true },
   // { href: "/admin/call-request", label: "Callback Requests", icon: "phone", mobile: true },
   { href: "/admin/enquiry", label: "Enquiries", icon: "mail", mobile: true },
+  { href: "/admin/chatbot-leads", label: "Chatbot Leads", icon: "chat", mobile: true },
 
   { href: "/admin/blog", label: "Blogs", icon: "fileText", section: "Content Management", mobile: true },
   // { href: "/admin/story", label: "Stories", icon: "star", mobile: true },

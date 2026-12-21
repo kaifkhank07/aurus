@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import Script from "next/script";
 import SmoothScroll from "./SmoothScroll";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
@@ -143,6 +144,40 @@ function LayoutFloatingActions() {
   return <FloatingActions />;
 }
 
+function LayoutChatbot() {
+  const isAdmin = useIsAdminRoute();
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const host = document.getElementById("aurus-chat");
+    const api = (
+      window as typeof window & { AurusChat?: { close?: () => void } }
+    ).AurusChat;
+
+    if (isAdmin) {
+      api?.close?.();
+      if (host) {
+        host.style.display = "none";
+      }
+    } else if (host) {
+      host.style.display = "";
+    }
+  }, [isAdmin]);
+
+  if (isAdmin) return null;
+
+  return (
+    <Script
+      id="aurus-chat-widget"
+      src="/aurus-chat.js"
+      strategy="afterInteractive"
+      data-leads="/api/chatbot-leads"
+      data-residences="/api/residences?limit=100"
+      data-ai="off"
+    />
+  );
+}
+
 export default function ClientLayoutWrapper({
   children,
 }: {
@@ -170,6 +205,10 @@ export default function ClientLayoutWrapper({
 
       <Suspense fallback={null}>
         <LayoutFloatingActions />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <LayoutChatbot />
       </Suspense>
     </>
   );
