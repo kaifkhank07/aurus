@@ -25,11 +25,12 @@ The **Aurus Concierge** chatbot (`Ask Aurus`) is a floating website assistant in
 | Role | Actual Repository Path |
 |---|---|
 | **Public Widget Script** | [aurus-chat.js](file:///d:/MyWork/Buzzlink/aurus/public/aurus-chat.js) |
-| **Layout & Script Integration** | [ClientLayoutWrapper.tsx](file:///d:/MyWork/Buzzlink/aurus/src/components/layout/ClientLayoutWrapper.tsx) |
+| **Layout & Script Integration** | [ClientLayoutWrapper.tsx](file:///d:/MyWork/Buzzlink/aurus/src/components/layout/ClientLayoutWrapper.tsx) & [FloatingActions.tsx](file:///d:/MyWork/Buzzlink/aurus/src/components/layout/FloatingActions.tsx) |
 | **TypeScript Types** | [chatbot-lead.types.ts](file:///d:/MyWork/Buzzlink/aurus/src/types/chatbot-lead.types.ts) |
 | **Mongoose Model** | [chatbot-lead.model.ts](file:///d:/MyWork/Buzzlink/aurus/src/models/chatbot-lead.model.ts) |
 | **Zod Validation Schemas** | [chatbot-lead.validation.ts](file:///d:/MyWork/Buzzlink/aurus/src/validations/chatbot-lead.validation.ts) |
 | **Controller (Public + Admin)** | [chatbot-lead.controller.ts](file:///d:/MyWork/Buzzlink/aurus/src/controllers/chatbot-lead.controller.ts) |
+| **TeleCRM Sync Service** | [telecrm.service.ts](file:///d:/MyWork/Buzzlink/aurus/src/services/telecrm.service.ts) (`sendChatbotLeadToTeleCRM`) |
 | **Public Lead API Route** | [route.ts](file:///d:/MyWork/Buzzlink/aurus/src/app/api/chatbot-leads/route.ts) |
 | **Admin List API Route** | [route.ts](file:///d:/MyWork/Buzzlink/aurus/src/app/api/admin/chatbot-leads/route.ts) |
 | **Admin Detail/Update/Delete Route** | [route.ts](file:///d:/MyWork/Buzzlink/aurus/src/app/api/admin/chatbot-leads/%5Bid%5D/route.ts) |
@@ -52,16 +53,17 @@ flowchart LR
   W -->|"GET /api/residences?limit=100"| RES["Hostel Controller\n(listPublic)"]
   W -->|"POST /api/chatbot-leads\n(chat_started, callback, visit, chat_log)"| PUB["ChatbotLead Controller\n(createPublic)"]
   PUB -->|"Atomic Upsert + CAS Transcript Merge"| DB[("MongoDB\nchatbotleads")]
+  PUB -.->|"High-Intent Only (callback, visit, enquiry)"| CRM["TeleCRM API\n(autoupdatelead)"]
   ADM["Admin (/admin/chatbot-leads)"] -->|"GET/PATCH/DELETE\n/api/admin/chatbot-leads*"| ADM_C["ChatbotLead Controller\n(authenticateAdmin)"]
   ADM_C --> DB
 ```
 
 1. **Visitor opens website:** `RootLayout` renders `ClientLayoutWrapper`. On non-admin routes, `LayoutChatbot` loads `/aurus-chat.js` via `next/script` (`afterInteractive`).
-2. **Widget initializes:** `aurus-chat.js` creates `#aurus-chat` in `document.body`, attaches a Shadow DOM, and calls `place()` to position the "Ask Aurus" pill to the left of `FloatingActions`.
+2. **Widget initializes:** `aurus-chat.js` creates `#aurus-chat` in `document.body`, attaches a Shadow DOM, and places the "Ask Aurus" pill at bottom-right (`right: 20px, bottom: 20px`), directly below `FloatingActions` (`bottom-20 md:bottom-24`).
 3. **Visitor enters details:** The pre-chat gate validates name and 10-digit Indian mobile number, saves them in `localStorage`, and posts `event: "chat_started"` to `/api/chatbot-leads`.
 4. **Residence lookup & conversation:** When the visitor asks about cities, rent, amenities, or nearby colleges, the widget fetches `GET /api/residences?limit=100` once per page load and answers using live property data.
 5. **Callback / Visit / Chat Log:** Submitting a callback or visit flow posts `callback`, `callback_details`, or `visit`. Closing the panel or hiding/leaving the page posts `chat_log` (`keepalive: true`) with `convo.slice(-80)`.
-6. **Backend & MongoDB:** `createPublic` validates via Zod, filters honeypot/rate-limited traffic, upserts the session document, appends deduplicated requests, upgrades `intent`, and merges `transcript` via CAS.
+6. **Backend, MongoDB & TeleCRM:** `createPublic` validates via Zod, filters honeypot/rate-limited traffic, upserts the session document, appends deduplicated requests, upgrades `intent`, merges `transcript` via CAS, and dispatches high-intent events (`callback`, `callback_details`, `visit`, `enquiry`) to TeleCRM.
 7. **Admin Dashboard:** Admins open `/admin/chatbot-leads`, search/filter/sort leads, open `/admin/chatbot-leads/[id]` for the full chronological transcript, update `status`/`notes`, or delete leads.
 
 ---
@@ -78,6 +80,8 @@ In [ClientLayoutWrapper.tsx](file:///d:/MyWork/Buzzlink/aurus/src/components/lay
   data-leads="/api/chatbot-leads"
   data-residences="/api/residences?limit=100"
   data-ai="off"
+  data-right="20"
+  data-bottom="20"
 />
 ```
 
@@ -85,6 +89,7 @@ In [ClientLayoutWrapper.tsx](file:///d:/MyWork/Buzzlink/aurus/src/components/lay
   - `data-leads="/api/chatbot-leads"` — Backend endpoint for all lead and transcript events.
   - `data-residences="/api/residences?limit=100"` — Endpoint for live residence data.
   - `data-ai="off"` — Disables external AI calls and uses the built-in deterministic/keyword engine.
+  - `data-right="20"` & `data-bottom="20"` — Anchors the "Ask Aurus" pill in the bottom-right corner below [FloatingActions.tsx](file:///d:/MyWork/Buzzlink/aurus/src/components/layout/FloatingActions.tsx) (`bottom-20 md:bottom-24`).
 - **Admin Route Exclusion:** `useIsAdminRoute()` checks `pathname?.startsWith("/admin")`. Direct visits to `/admin/*` never render `<Script>`.
 - **Public → Admin Navigation Cleanup:** A `useEffect` in `LayoutChatbot` watches `isAdmin`. When navigating client-side to `/admin/*`, it calls `window.AurusChat?.close?.()` and sets `#aurus-chat` `style.display = "none"`; returning to public routes restores `style.display = ""`.
 - **Duplicate Initialization Prevention:** `next/script` uses a stable `id="aurus-chat-widget"` across client-side navigations, and `aurus-chat.js` checks `if (window.__aurusChat) return;`.
@@ -177,6 +182,7 @@ Collection: `chatbotleads` ([chatbot-lead.model.ts](file:///d:/MyWork/Buzzlink/a
 - **Monotonic Intent & Reopening:** `visit` upgrades `intent` to `"visit"` (when not already `"visit"`); `callback` / `callback_details` only upgrade `"chat"` → `"callback"`. Any request event reopens a `"closed"` lead to `"new"`.
 - **Transcript Merge & CAS Loop:** `mergeTranscript()` deduplicates messages by `(from, typed, text, timestampMs)`, validates timestamps safely, sorts chronologically, and slices to the latest `200` messages. Updates commit via an optimistic concurrency (`__v`) CAS loop (`MAX_CAS_RETRIES = 5`), throwing `409 Conflict` if all retries fail.
 - **Rate Limiting & Honeypot:** In-memory sliding window (`60` requests / `10` minutes per IP from `x-forwarded-for` / `x-real-ip`), returning `429`. Non-empty `website` field returns `200` without writing to MongoDB.
+- **TeleCRM High-Intent Sync:** `sendChatbotLeadToTeleCRM()` in [telecrm.service.ts](file:///d:/MyWork/Buzzlink/aurus/src/services/telecrm.service.ts) dispatches to TeleCRM's `autoupdatelead` endpoint **only** for `callback`, `callback_details`, `visit` (when `reqUpdateResult.modifiedCount > 0`, preventing 10-second network-retry duplicates from sending duplicate `SYSTEM_NOTE`s), and `enquiry`. `chat_started` and `chat_log` do not trigger TeleCRM. Execution is non-blocking (`try/catch`), normalizes phone numbers (`91` + 10 digits), sets `source: "Website Chatbot"`, and bypasses external HTTP calls when `NODE_ENV === "development"` (logging the payload instead).
 
 ---
 
@@ -190,7 +196,7 @@ Collection: `chatbotleads` ([chatbot-lead.model.ts](file:///d:/MyWork/Buzzlink/a
 
 ## 9. Configuration and Deployment
 
-- **Environment Variables:** Uses existing Aurus variables (`MONGODB_URI`, `MONGODB_ENV`, `MONGODB_DEV_DB`, `MONGODB_PRO_DB`, `JWT_SECRET`, `ADMIN_COOKIE_NAME`, etc.). No new environment variables are required when `data-ai="off"`.
+- **Environment Variables:** Uses existing Aurus variables (`MONGODB_URI`, `MONGODB_ENV`, `MONGODB_DEV_DB`, `MONGODB_PRO_DB`, `JWT_SECRET`, `ADMIN_COOKIE_NAME`, `TELECRM_API_URL`, `TELECRM_API_KEY`, etc.). No new environment variables are required when `data-ai="off"`.
 - **Single Deployment:** Runs inside the existing Next.js app on the VPS—no separate chatbot server is needed.
 - **PM2 & Rate Limiter Note:** The rate limiter uses a per-process `Map`. In single-instance PM2 (`fork` mode), limits apply globally; in multi-worker `cluster` mode, each worker enforces 60 req / 10 min independently. Reverse proxy (Nginx) should forward `X-Forwarded-For` / `X-Real-IP`.
 - **Post-Deploy Verification:** Confirm `https://www.auruslife.com/aurus-chat.js` returns `200`, `GET /api/residences?limit=100` returns active properties, and a test chat + callback appears in `/admin/chatbot-leads` (then delete the test record).

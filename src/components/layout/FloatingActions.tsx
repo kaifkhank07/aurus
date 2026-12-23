@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { componyInfoData, useAssets } from "@/data";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, MessageCircle, X } from "lucide-react";
 
 
 function PhoneCall() {
@@ -119,32 +119,82 @@ function ScrollToTop() {
 
 
 export default function FloatingActions() {
-    const containerRef = useRef<HTMLDivElement>(null);
+    const [isOpen, setIsOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const itemsRef = useRef<HTMLDivElement>(null);
+    const hasMountedRef = useRef(false);
 
     useEffect(() => {
-        if (!containerRef.current) return;
+        if (!itemsRef.current) return;
+
+        const items = itemsRef.current.querySelectorAll(".floating-action-item");
+        if (!items.length) return;
 
         const ctx = gsap.context(() => {
-            gsap.to(containerRef.current, {
-                y: -12,
-                repeat: -1,
-                yoyo: true,
-                ease: "sine.inOut",
-                duration: 2,
-            });
-        });
+            if (!hasMountedRef.current) {
+                hasMountedRef.current = true;
+                gsap.set(items, { autoAlpha: 0, x: 20, scale: 0.8 });
+                return;
+            }
+
+            if (isOpen) {
+                gsap.to(items, {
+                    autoAlpha: 1,
+                    x: 0,
+                    scale: 1,
+                    duration: 0.3,
+                    stagger: 0.06,
+                    ease: "back.out(1.4)",
+                    overwrite: "auto",
+                });
+            } else {
+                gsap.to(items, {
+                    autoAlpha: 0,
+                    x: 20,
+                    scale: 0.8,
+                    duration: 0.22,
+                    stagger: { each: 0.04, from: "end" },
+                    ease: "power2.in",
+                    overwrite: "auto",
+                });
+            }
+        }, menuRef);
 
         return () => ctx.revert();
-    }, []);
+    }, [isOpen]);
 
     return (
         <div
-            ref={containerRef}
-            className="fixed bottom-4 md:bottom-6 right-4 md:right-6 z-40 flex flex-col items-center gap-3 select-none pointer-events-auto"
+            ref={menuRef}
+            className="fixed bottom-4 md:bottom-6 right-4 md:right-6 z-40 flex flex-row items-center gap-3 select-none pointer-events-auto"
         >
-            <PhoneCall />
-            <WhatsApp />
-            <ScrollToTop />
+            <div
+                ref={itemsRef}
+                aria-hidden={!isOpen}
+                inert={!isOpen ? true : undefined}
+                className={`flex flex-row items-center gap-3 ${isOpen ? "pointer-events-auto" : "pointer-events-none"
+                    }`}
+            >
+                <div className="floating-action-item opacity-0 invisible">
+                    <WhatsApp />
+                </div>
+                <div className="floating-action-item opacity-0 invisible">
+                    <PhoneCall />
+                </div>
+                {/* <div className="floating-action-item opacity-0 invisible">
+                    <ScrollToTop />
+                </div> */}
+            </div>
+
+            <button
+                type="button"
+                onClick={() => setIsOpen((prev) => !prev)}
+                aria-label={isOpen ? "Close quick actions" : "Open quick actions"}
+                aria-expanded={isOpen}
+                className="p-3 rounded-full bg-[#20211E] text-[#FAF8F5] border border-[#B58A62]/40 shadow-lg cursor-pointer hover:bg-[#2f302c] transition-colors duration-200 flex items-center justify-center"
+            >
+                {isOpen ? <X size={24} /> : <MessageCircle size={24} />}
+            </button>
         </div>
     );
 }

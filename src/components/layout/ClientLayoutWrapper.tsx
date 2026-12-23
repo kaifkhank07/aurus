@@ -174,6 +174,8 @@ function LayoutChatbot() {
       data-leads="/api/chatbot-leads"
       data-residences="/api/residences?limit=100"
       data-ai="off"
+      data-right="20"
+      data-bottom="90"
     />
   );
 }

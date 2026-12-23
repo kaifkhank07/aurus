@@ -153,7 +153,8 @@
   var root = host.attachShadow({ mode: "open" });
   root.innerHTML =
     "<style>" + CSS + "</style>" +
-    '<button class="fab" aria-label="Chat with Aurus"><span class="dot"></span>Ask Aurus</button>' +
+    // '<button class="fab" aria-label="Chat with Aurus"><span class="dot"></span>Ask Aurus</button>' +
+    '<button class="fab" aria-label="Chat with Aurus"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6V2H8"/><path d="M15 11v2"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M9 11v2"/></svg>Ask Aurus</button>' +
     '<div class="panel" role="dialog" aria-label="Aurus Concierge">' +
     '<div class="hd"><div class="logo">A</div><div class="ttl"><b>Aurus Concierge</b><span>Usually replies instantly</span></div>' +
     '<button class="x" aria-label="Close">\u00d7</button></div>' +
@@ -234,9 +235,14 @@
       { label: "Book a visit", fn: function () { user("Book a visit"); startLead("Visit"); }, solid: true },
       { label: "Cities", fn: function () { user("Cities"); cities(); } },
       { label: "Amenities", fn: function () { user("Amenities"); botSay(A.amenities, more); } },
-      { label: "Rent & availability", fn: function () { user("Rent & availability"); loadRes().then(function (list) {
-        var a = list.length ? "Listed starting rents on our website:\n" + list.map(resLine).join("\n") + "\n\nFinal rent depends on room and occupancy \u2014 our team confirms availability." : A.rent;
-        botSay(a, leadOffer); }); } },
+      {
+        label: "Rent & availability", fn: function () {
+          user("Rent & availability"); loadRes().then(function (list) {
+            var a = list.length ? "Listed starting rents on our website:\n" + list.map(resLine).join("\n") + "\n\nFinal rent depends on room and occupancy \u2014 our team confirms availability." : A.rent;
+            botSay(a, leadOffer);
+          });
+        }
+      },
       { label: "Life at Aurus", fn: function () { user("Life at Aurus"); botSay(A.community, more); } },
       { label: "Contact", fn: function () { user("Contact"); botSay(A.contact, contactChips); } },
     ]);
@@ -264,13 +270,19 @@
   function cities() {
     botSay("Aurus residences are in Mumbai, Pune, Noida, Ahmedabad and Jalandhar \u2014 plus Managed Residences for working professionals in GIFT City. Which city are you looking at?", function () {
       chips(CITIES.map(function (c) {
-        return { label: c, fn: function () { user(c); lead.city = c; loadRes().then(function (list) { var a = smartAnswer(c, list); botSay((a || "Lovely \u2014 " + c + " it is.") + "\n\nShall we set up a visit or a callback?", function () {
-          chips([
-            { label: "Book a visit", fn: function () { user("Book a visit"); startLead("Visit"); }, solid: true },
-            { label: "Get a callback", fn: function () { user("Get a callback"); if (lead.name && lead.phone) quickCallback(); else startLead("Callback"); } },
-            { label: "Main menu", fn: function () { botSay("What else can I help with?", menu); } },
-          ]);
-        }); }); } };
+        return {
+          label: c, fn: function () {
+            user(c); lead.city = c; loadRes().then(function (list) {
+              var a = smartAnswer(c, list); botSay((a || "Lovely \u2014 " + c + " it is.") + "\n\nShall we set up a visit or a callback?", function () {
+                chips([
+                  { label: "Book a visit", fn: function () { user("Book a visit"); startLead("Visit"); }, solid: true },
+                  { label: "Get a callback", fn: function () { user("Get a callback"); if (lead.name && lead.phone) quickCallback(); else startLead("Callback"); } },
+                  { label: "Main menu", fn: function () { botSay("What else can I help with?", menu); } },
+                ]);
+              });
+            });
+          }
+        };
       }).concat([{ label: "GIFT City (professionals)", fn: function () { user("GIFT City"); lead.city = "GIFT City (Managed)"; botSay(A.managed, leadOffer); } }]));
     });
   }
@@ -340,11 +352,11 @@
       var names = hits.map(function (r) { return "**" + r.title + "** (" + (r.areas[0] || r.city) + ")"; }).join(", ");
       var msg = cityChanged
         ? T(official + " is in " + city + ", so I've updated your request from " + old + " to " + city + ". The Aurus residence near it: " + names + ".",
-            official + " " + city + " mein hai, isliye maine aapki request " + old + " se " + city + " kar di hai. Iske paas Aurus residence: " + names + ".",
-            official + " " + city + " \u092e\u0947\u0902 \u0939\u0948, \u0907\u0938\u0932\u093f\u090f \u0930\u093f\u0915\u094d\u0935\u0947\u0938\u094d\u091f " + city + " \u0915\u0930 \u0926\u0940 \u0939\u0948\u0964 \u092a\u093e\u0938 \u092e\u0947\u0902: " + names + "\u0964")
+          official + " " + city + " mein hai, isliye maine aapki request " + old + " se " + city + " kar di hai. Iske paas Aurus residence: " + names + ".",
+          official + " " + city + " \u092e\u0947\u0902 \u0939\u0948, \u0907\u0938\u0932\u093f\u090f \u0930\u093f\u0915\u094d\u0935\u0947\u0938\u094d\u091f " + city + " \u0915\u0930 \u0926\u0940 \u0939\u0948\u0964 \u092a\u093e\u0938 \u092e\u0947\u0902: " + names + "\u0964")
         : T("Great \u2014 " + names + (hits.length > 1 ? " are" : " is") + " close to " + official + ".",
-            "Badhiya \u2014 " + official + " ke paas " + names + (hits.length > 1 ? " hain." : " hai."),
-            "\u092c\u0922\u093c\u093f\u092f\u093e \u2014 " + official + " \u0915\u0947 \u092a\u093e\u0938 " + names + " \u0939\u0948\u0964");
+          "Badhiya \u2014 " + official + " ke paas " + names + (hits.length > 1 ? " hain." : " hai."),
+          "\u092c\u0922\u093c\u093f\u092f\u093e \u2014 " + official + " \u0915\u0947 \u092a\u093e\u0938 " + names + " \u0939\u0948\u0964");
       botSay(msg, next);
     });
   }
@@ -374,11 +386,11 @@
     (DEMO
       ? new Promise(function (ok) { setTimeout(ok, 500); if (DEMO.onLead) DEMO.onLead(payload); })
       : LEADS
-      ? fetch(LEADS, { method: "POST", headers: { "Content-Type": "application/json" }, body: backendBody(payload) }).then(function (r) { if (!r.ok) throw 0; })
-      : SHEET
-      ? fetch(SHEET, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) })
-      : fetch(API + "/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; }); }))
+        ? fetch(LEADS, { method: "POST", headers: { "Content-Type": "application/json" }, body: backendBody(payload) }).then(function (r) { if (!r.ok) throw 0; })
+        : SHEET
+          ? fetch(SHEET, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) })
+          : fetch(API + "/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; }); }))
       .then(function () {
         typing(false);
         var first = lead.name.split(" ")[0], ph = fmtPhone(lead.phone);
@@ -386,16 +398,16 @@
         var about = [lead.college, lead.movein && T("move-in " + lead.movein.toLowerCase(), "move-in " + lead.movein.toLowerCase(), "\u092e\u0942\u0935-\u0907\u0928 " + lead.movein)].filter(Boolean).join(", ");
         if (lead.type === "Callback details")
           say(T("Thanks, " + first + " \u2014 I've added " + about + " to your callback request. Our team will be in touch on " + ph + ".",
-                "Thanks, " + first + " \u2014 " + about + " aapki callback request mein add kar diya. Team " + ph + " par call karegi.",
-                "\u0927\u0928\u094d\u092f\u0935\u093e\u0926, " + first + " \u2014 " + about + " \u0906\u092a\u0915\u0940 \u0915\u0949\u0932\u092c\u0948\u0915 \u0930\u093f\u0915\u094d\u0935\u0947\u0938\u094d\u091f \u092e\u0947\u0902 \u091c\u094b\u0921\u093c \u0926\u093f\u092f\u093e\u0964"));
+            "Thanks, " + first + " \u2014 " + about + " aapki callback request mein add kar diya. Team " + ph + " par call karegi.",
+            "\u0927\u0928\u094d\u092f\u0935\u093e\u0926, " + first + " \u2014 " + about + " \u0906\u092a\u0915\u0940 \u0915\u0949\u0932\u092c\u0948\u0915 \u0930\u093f\u0915\u094d\u0935\u0947\u0938\u094d\u091f \u092e\u0947\u0902 \u091c\u094b\u0921\u093c \u0926\u093f\u092f\u093e\u0964"));
         else if (lead.type === "Visit")
           say(T("Your visit request" + (res ? " for **" + res.title + "**" : "") + " is in, " + first + ". Our team will call you on " + ph + " to fix a time that suits you (concierge hours 10 AM \u2013 7 PM).",
-                "Aapki visit request ho gayi, " + first + (res ? " \u2014 **" + res.title + "**" : "") + ". Team " + ph + " par call karke aapke hisaab se time fix karegi (10 AM \u2013 7 PM).",
-                "\u0906\u092a\u0915\u0940 \u0935\u093f\u091c\u093c\u093f\u091f \u0930\u093f\u0915\u094d\u0935\u0947\u0938\u094d\u091f \u0939\u094b \u0917\u0908, " + first + "\u0964 \u091f\u0940\u092e " + ph + " \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0915\u0947 \u0938\u092e\u092f \u0924\u092f \u0915\u0930\u0947\u0917\u0940\u0964"));
+            "Aapki visit request ho gayi, " + first + (res ? " \u2014 **" + res.title + "**" : "") + ". Team " + ph + " par call karke aapke hisaab se time fix karegi (10 AM \u2013 7 PM).",
+            "\u0906\u092a\u0915\u0940 \u0935\u093f\u091c\u093c\u093f\u091f \u0930\u093f\u0915\u094d\u0935\u0947\u0938\u094d\u091f \u0939\u094b \u0917\u0908, " + first + "\u0964 \u091f\u0940\u092e " + ph + " \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0915\u0947 \u0938\u092e\u092f \u0924\u092f \u0915\u0930\u0947\u0917\u0940\u0964"));
         else
           say(T("Thank you, " + first + ". Our team will call you on " + ph + " shortly (concierge hours 10 AM \u2013 7 PM). For anything urgent, call or WhatsApp 82384 82384.",
-                "Shukriya, " + first + ". Team jaldi hi " + ph + " par call karegi (10 AM \u2013 7 PM). Urgent ho to 82384 82384 par call/WhatsApp karein.",
-                "\u0927\u0928\u094d\u092f\u0935\u093e\u0926, " + first + "\u0964 \u091f\u0940\u092e \u091c\u0932\u094d\u0926 " + ph + " \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0947\u0917\u0940\u0964"));
+            "Shukriya, " + first + ". Team jaldi hi " + ph + " par call karegi (10 AM \u2013 7 PM). Urgent ho to 82384 82384 par call/WhatsApp karein.",
+            "\u0927\u0928\u094d\u092f\u0935\u093e\u0926, " + first + "\u0964 \u091f\u0940\u092e \u091c\u0932\u094d\u0926 " + ph + " \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0947\u0917\u0940\u0964"));
         more();
       })
       .catch(function () {
@@ -612,7 +624,7 @@
         var gl = T("for " + gq, gq + " ke liye", gq === "girls" ? "\u0932\u0921\u093c\u0915\u093f\u092f\u094b\u0902 \u0915\u0947 \u0932\u093f\u090f" : "\u0932\u0921\u093c\u0915\u094b\u0902 \u0915\u0947 \u0932\u093f\u090f");
         return T("No \u2014 " + name(r) + " is for " + r.gender + " only.", "Nahi \u2014 " + name(r) + " sirf " + gtxt(r.gender) + " hai.", "\u0928\u0939\u0940\u0902 \u2014 " + name(r) + " \u0938\u093f\u0930\u094d\u092b\u093c " + gtxt(r.gender) + " \u0939\u0948\u0964") +
           (alt.length ? "\n" + T("In " + r.city + ", " + gl + ":", r.city + " mein " + gl + ":", r.city + " \u092e\u0947\u0902 " + gl + ":") + "\n" + alt.map(resLine).join("\n")
-                      : "\n" + T("There's no residence " + gl + " in " + r.city + " right now.", r.city + " mein abhi " + gl + " residence nahi hai.", r.city + " \u092e\u0947\u0902 \u0905\u092d\u0940 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964"));
+            : "\n" + T("There's no residence " + gl + " in " + r.city + " right now.", r.city + " mein abhi " + gl + " residence nahi hai.", r.city + " \u092e\u0947\u0902 \u0905\u092d\u0940 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964"));
       }
       return topicAnswer(r, tp, q);
     }
@@ -712,11 +724,11 @@
       "Done, " + first + " \u2014 our team will call you on " + fmtPhone(lead.phone) + (res ? " about **" + res.title + "**" : "") + ".\nOur concierge desk is open 10 AM \u2013 7 PM, every day.\n\nWant to add your college and move-in date so they come prepared?",
       "Ho gaya, " + first + " \u2014 hamari team aapko " + fmtPhone(lead.phone) + " par call karegi" + (res ? " (**" + res.title + "** ke baare mein)" : "") + ".\nConcierge desk roz 10 AM \u2013 7 PM khula rehta hai.\n\nCollege aur move-in date bhi bata dein, taaki team taiyaari ke saath call kare?",
       "\u0939\u094b \u0917\u092f\u093e, " + first + " \u2014 \u0939\u092e\u093e\u0930\u0940 \u091f\u0940\u092e \u0906\u092a\u0915\u094b " + fmtPhone(lead.phone) + " \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0947\u0917\u0940" + (res ? " (**" + res.title + "** \u0915\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902)" : "") + "\u0964\n\u0938\u092e\u092f: \u0930\u094b\u091c\u093c 10 AM \u2013 7 PM\u0964\n\n\u0915\u0949\u0932\u0947\u091c \u0914\u0930 \u092e\u0942\u0935-\u0907\u0928 \u0924\u093e\u0930\u0940\u0916 \u092d\u0940 \u092c\u0924\u093e\u090f\u0901?"), function () {
-      chips([
-        { label: T("Add details", "Details add karein", "\u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u091c\u094b\u0921\u093c\u0947\u0902"), solid: true, fn: function () { user(T("Add details", "Details add karein", "\u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u091c\u094b\u0921\u093c\u0947\u0902")); lead.type = "Callback details"; if (lead.city) askCollege(); else afterPhone(); } },
-        { label: T("That's all, thanks", "Bas itna hi, thanks", "\u092c\u0938 \u0907\u0924\u0928\u093e \u0939\u0940"), fn: function () { user(T("That's all, thanks", "Bas itna hi, thanks", "\u092c\u0938 \u0907\u0924\u0928\u093e \u0939\u0940")); botSay(T("Perfect. Anything else I can help with meanwhile?", "Theek hai. Tab tak kuch aur jaanna ho to poochiye.", "\u0920\u0940\u0915 \u0939\u0948\u0964 \u0915\u0941\u091b \u0914\u0930 \u092a\u0942\u091b\u0928\u093e \u0939\u094b \u0924\u094b \u092c\u0924\u093e\u0907\u090f\u0964"), menu); } },
-      ]);
-    });
+        chips([
+          { label: T("Add details", "Details add karein", "\u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u091c\u094b\u0921\u093c\u0947\u0902"), solid: true, fn: function () { user(T("Add details", "Details add karein", "\u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u091c\u094b\u0921\u093c\u0947\u0902")); lead.type = "Callback details"; if (lead.city) askCollege(); else afterPhone(); } },
+          { label: T("That's all, thanks", "Bas itna hi, thanks", "\u092c\u0938 \u0907\u0924\u0928\u093e \u0939\u0940"), fn: function () { user(T("That's all, thanks", "Bas itna hi, thanks", "\u092c\u0938 \u0907\u0924\u0928\u093e \u0939\u0940")); botSay(T("Perfect. Anything else I can help with meanwhile?", "Theek hai. Tab tak kuch aur jaanna ho to poochiye.", "\u0920\u0940\u0915 \u0939\u0948\u0964 \u0915\u0941\u091b \u0914\u0930 \u092a\u0942\u091b\u0928\u093e \u0939\u094b \u0924\u094b \u092c\u0924\u093e\u0907\u090f\u0964"), menu); } },
+        ]);
+      });
   }
   function handleLocal(t) {
     L = pickLang(t);
@@ -780,18 +792,18 @@
   function postLead(payload) {
     payload.page = location.href;
     if (LEADS && !DEMO) {
-      fetch(LEADS, { method: "POST", headers: { "Content-Type": "application/json" }, body: backendBody(payload), keepalive: true }).catch(function () {});
+      fetch(LEADS, { method: "POST", headers: { "Content-Type": "application/json" }, body: backendBody(payload), keepalive: true }).catch(function () { });
       return;
     }
     if (DEMO) { if (DEMO.onLead) DEMO.onLead(payload); return; }
     var body = JSON.stringify(payload);
     if (SHEET) { // straight to Google Apps Script (no server needed)
-      try { if (navigator.sendBeacon && navigator.sendBeacon(SHEET, new Blob([body], { type: "text/plain" }))) return; } catch (e) {}
-      fetch(SHEET, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true }).catch(function () {});
+      try { if (navigator.sendBeacon && navigator.sendBeacon(SHEET, new Blob([body], { type: "text/plain" }))) return; } catch (e) { }
+      fetch(SHEET, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true }).catch(function () { });
       return;
     }
-    try { if (navigator.sendBeacon && navigator.sendBeacon(API + "/api/lead", new Blob([body], { type: "text/plain" }))) return; } catch (e) {}
-    fetch(API + "/api/lead", { method: "POST", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true }).catch(function () {});
+    try { if (navigator.sendBeacon && navigator.sendBeacon(API + "/api/lead", new Blob([body], { type: "text/plain" }))) return; } catch (e) { }
+    fetch(API + "/api/lead", { method: "POST", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true }).catch(function () { });
   }
   gf.addEventListener("submit", function (e) {
     e.preventDefault();

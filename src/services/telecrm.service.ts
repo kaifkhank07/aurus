@@ -24,6 +24,21 @@ export interface TeleCrmBookedVisitData {
   source?: string;
 }
 
+export interface TeleCrmChatbotLeadData {
+  name: string;
+  number: string;
+  city?: string | null;
+  collegeName?: string | null;
+  residence?: string | null;
+  moveIn?: string | null;
+  intent: string;
+  event: string;
+  lastMessage?: string | null;
+  page?: string | null;
+  status?: string;
+  source?: string;
+}
+
 export interface TeleCrmResponse {
   success: boolean;
   skipped?: boolean;
@@ -332,4 +347,69 @@ export async function sendBookedVisitToTeleCRM(
   };
 
   return dispatchToTeleCRM(payload, visit.name, formattedPhone, operation);
+}
+
+/**
+ * Sends high-intent chatbot lead data (callback, callback_details, visit, enquiry)
+ * to TeleCRM via its Async autoupdatelead endpoint.
+ */
+export async function sendChatbotLeadToTeleCRM(
+  lead: TeleCrmChatbotLeadData
+): Promise<TeleCrmResponse> {
+  const operation = "sendChatbotLeadToTeleCRM";
+  const formattedPhone = formatPhoneForTeleCRM(lead.number);
+  if (!formattedPhone) {
+    logger.warn("TeleCRM integration skipped: Invalid or empty phone number.", {
+      operation,
+      name: lead.name,
+    });
+    return {
+      success: false,
+      skipped: true,
+      error: "Invalid phone number after normalization.",
+    };
+  }
+
+  const leadSource = lead.source || "Website Chatbot";
+  const eventLabels: Record<string, string> = {
+    callback: "Callback Request",
+    callback_details: "Callback Details Added",
+    visit: "Visit Request",
+    enquiry: "Chatbot Enquiry",
+  };
+  const eventLabel = eventLabels[lead.event] || lead.event;
+
+  const payload: TeleCrmApiPayload = {
+    fields: {
+      name: lead.name.trim(),
+      phone: formattedPhone,
+      hostel_city: lead.city?.trim() || undefined,
+      college_name: lead.collegeName?.trim() || undefined,
+      residence: lead.residence?.trim() || undefined,
+      move_in: lead.moveIn?.trim() || undefined,
+      intent: lead.intent,
+      status: lead.status || "new",
+      source: leadSource,
+      lead_source: leadSource,
+    },
+    actions: [
+      {
+        type: "SYSTEM_NOTE",
+        text: [
+          `Lead Source: ${leadSource} (${eventLabel})`,
+          `Intent: ${lead.intent}`,
+          lead.city ? `City: ${lead.city.trim()}` : null,
+          lead.residence ? `Residence: ${lead.residence.trim()}` : null,
+          lead.collegeName ? `College: ${lead.collegeName.trim()}` : null,
+          lead.moveIn ? `Move-in: ${lead.moveIn.trim()}` : null,
+          lead.lastMessage ? `Last Message: ${lead.lastMessage.trim()}` : null,
+          lead.page ? `Page: ${lead.page.trim()}` : null,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      },
+    ],
+  };
+
+  return dispatchToTeleCRM(payload, lead.name, formattedPhone, operation);
 }

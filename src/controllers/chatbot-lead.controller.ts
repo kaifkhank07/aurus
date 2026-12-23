@@ -30,6 +30,7 @@ import {
   SafeChatbotLead,
 } from "@/types/chatbot-lead.types";
 import { createLogger } from "@/lib/logger";
+import { sendChatbotLeadToTeleCRM } from "@/services/telecrm.service";
 
 const logger = createLogger("ChatbotLeadController");
 
@@ -330,12 +331,14 @@ export async function createPublic(request: NextRequest): Promise<NextResponse> 
     }
 
     // 2. Atomic callback/visit request append (with 10s retry deduplication) + forward-only intent & reopen
+    let shouldSyncTeleCrm = validated.event === "enquiry";
+
     if ((REQUEST_EVENTS as readonly string[]).includes(validated.event)) {
       const reqType = validated.event as ChatbotRequestType;
       const now = new Date();
       const dedupCutoff = new Date(now.getTime() - REQUEST_DEDUP_WINDOW_MS);
 
-      await ChatbotLead.updateOne(
+      const reqUpdateResult = await ChatbotLead.updateOne(
         {
           _id: leadDoc._id,
           requests: {
@@ -362,6 +365,8 @@ export async function createPublic(request: NextRequest): Promise<NextResponse> 
           },
         }
       );
+
+      shouldSyncTeleCrm = reqUpdateResult.modifiedCount > 0;
 
       if (reqType === "visit") {
         await ChatbotLead.updateOne(
@@ -432,6 +437,37 @@ export async function createPublic(request: NextRequest): Promise<NextResponse> 
           "Concurrent update conflict while saving chat transcript. Please retry.",
           409
         );
+      }
+    }
+
+    if (shouldSyncTeleCrm) {
+      try {
+        const latestLead = await ChatbotLead.findById(leadDoc._id)
+          .select("-transcript")
+          .lean();
+
+        if (latestLead) {
+          await sendChatbotLeadToTeleCRM({
+            name: latestLead.name,
+            number: latestLead.number,
+            city: latestLead.city,
+            collegeName: latestLead.collegeName,
+            residence: latestLead.residence,
+            moveIn: latestLead.moveIn,
+            intent: latestLead.intent || "chat",
+            event: validated.event,
+            lastMessage: latestLead.lastMessage,
+            page: latestLead.page,
+            status: latestLead.status || "new",
+            source: "Website Chatbot",
+          });
+        }
+      } catch (crmError) {
+        logger.error("Non-fatal error forwarding chatbot lead to TeleCRM", crmError, {
+          operation,
+          leadId: leadDoc._id.toString(),
+          event: validated.event,
+        });
       }
     }
 
