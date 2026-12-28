@@ -49,20 +49,20 @@ export function ResidenceCard({ item }: ResidenceCardProps) {
   // Occupancy text
   const occupancyNames = Array.isArray(item.occupancy)
     ? Array.from(
-        new Set(
-          item.occupancy
-            .map((occ) => {
-              if (typeof occ === "object" && occ !== null && "name" in occ) {
-                return (occ as { name?: string }).name?.trim() || "";
-              }
-              if (typeof occ === "string") {
-                return occ.trim();
-              }
-              return "";
-            })
-            .filter((name): name is string => Boolean(name))
-        )
+      new Set(
+        item.occupancy
+          .map((occ) => {
+            if (typeof occ === "object" && occ !== null && "name" in occ) {
+              return (occ as { name?: string }).name?.trim() || "";
+            }
+            if (typeof occ === "string") {
+              return occ.trim();
+            }
+            return "";
+          })
+          .filter((name): name is string => Boolean(name))
       )
+    )
     : [];
 
   const occupancyDisplay =
@@ -77,12 +77,18 @@ export function ResidenceCard({ item }: ResidenceCardProps) {
 
   const frequencyName =
     typeof item.rent?.frequency === "object" && item.rent.frequency !== null
-      ? item.rent.frequency.name
+      ? item.rent.frequency.name || ""
       : typeof item.rent?.frequency === "string"
         ? item.rent.frequency
-        : "Monthly";
+        : "";
 
-  const frequencySuffix = frequencyName.toLowerCase().includes("year") ? "/yr" : "/mo";
+  const normalizedFrequency = frequencyName
+    .trim()
+    .replace(/^\/\s*/, "")
+    .replace(/^per\s+/i, "")
+    .toLowerCase();
+
+  const frequencySuffix = normalizedFrequency ? `/${normalizedFrequency}` : "";
 
   return (
     <Link
@@ -127,7 +133,7 @@ export function ResidenceCard({ item }: ResidenceCardProps) {
 
             <span className="mt-0.5 block whitespace-nowrap text-[17px] font-medium leading-none tracking-[-0.04em] text-ink">
               {priceDisplay}
-              <span className="ml-1 text-[9px] font-normal tracking-normal text-[#88847c]">
+              <span className="ml-0.5 text-[10px] font-normal tracking-normal text-[#88847c]">
                 {frequencySuffix}
               </span>
             </span>
