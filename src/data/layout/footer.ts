@@ -23,6 +23,7 @@ export const footer = {
         { label: "FAQ", href: "/faq" },
         { label: "Blogs", href: "/blogs" },
         { label: "Contact Us", href: "/contact" },
+        { label: "Careers", href: "/careers" },
       ],
     },
     {

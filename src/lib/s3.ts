@@ -54,6 +54,7 @@ export type AllowedFolder =
   | "stories"
   | "amenities"
   | "occupancies"
+  | "careers"
   | "general";
 
 interface S3Config {
@@ -116,13 +117,15 @@ export function getS3Client(): S3Client {
 /**
  * Supported MIME types mapping to file extensions
  */
-export const ALLOWED_MIME_TYPES: Record<string, { ext: string; category: "image" | "pdf" }> = {
+export const ALLOWED_MIME_TYPES: Record<string, { ext: string; category: "image" | "pdf" | "document" }> = {
   "image/jpeg": { ext: "jpg", category: "image" },
   "image/png": { ext: "png", category: "image" },
   "image/webp": { ext: "webp", category: "image" },
   "image/gif": { ext: "gif", category: "image" },
   "image/svg+xml": { ext: "svg", category: "image" },
   "application/pdf": { ext: "pdf", category: "pdf" },
+  "application/msword": { ext: "doc", category: "document" },
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": { ext: "docx", category: "document" },
 };
 
 /**
@@ -166,6 +169,26 @@ export function verifyMagicBytes(buffer: Buffer, declaredMime: string): boolean 
     return header === "%PDF";
   }
 
+  // DOC (OLE2 Compound Document): D0 CF 11 E0
+  if (declaredMime === "application/msword") {
+    return (
+      buffer[0] === 0xd0 &&
+      buffer[1] === 0xcf &&
+      buffer[2] === 0x11 &&
+      buffer[3] === 0xe0
+    );
+  }
+
+  // DOCX (ZIP archive): 50 4B 03 04
+  if (declaredMime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+    return (
+      buffer[0] === 0x50 &&
+      buffer[1] === 0x4b &&
+      buffer[2] === 0x03 &&
+      buffer[3] === 0x04
+    );
+  }
+
   // SVG: <?xml or <svg
   if (declaredMime === "image/svg+xml") {
     const snippet = buffer.subarray(0, 200).toString("utf8").trim().toLowerCase();
@@ -182,11 +205,11 @@ export function validateFileContent(
   buffer: Buffer,
   mimeType: string,
   fileName: string
-): { ext: string; category: "image" | "pdf" } {
+): { ext: string; category: "image" | "pdf" | "document" } {
   const mimeConfig = ALLOWED_MIME_TYPES[mimeType.toLowerCase()];
   if (!mimeConfig) {
     throw new AppError(
-      `Unsupported file type "${mimeType}". Allowed formats are JPEG, PNG, WebP, GIF, SVG, and PDF.`,
+      `Unsupported file type "${mimeType}". Allowed formats are JPEG, PNG, WebP, GIF, SVG, PDF, DOC, and DOCX.`,
       400
     );
   }
@@ -217,12 +240,12 @@ export function validateFileContent(
  * Generates a clean, collision-proof S3 key partitioned by category and folder
  */
 export function generateS3Key(
-  category: "image" | "pdf",
+  category: "image" | "pdf" | "document",
   folder: string,
   extension: string
 ): string {
   const sanitizedFolder = folder.toLowerCase().replace(/[^a-z0-9_-]/g, "");
-  const prefix = category === "image" ? "images" : "pdfs";
+  const prefix = category === "image" ? "images" : category === "pdf" ? "pdfs" : "documents";
   const uniqueId = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}`;
   const cleanExt = extension.replace(/^\.+/, "");
 

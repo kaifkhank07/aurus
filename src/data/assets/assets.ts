@@ -116,6 +116,12 @@ export const useAssets = () => {
         managedHostelsHeroBg: "/images/static/image-70.png",
         managedHostelsPropertyOverview: "/images/static/image-71.png",
 
+        // Career Page
+        careerillustarte: "/images/static/image-19.jpg",
+        career1: "/images/static/image-36.png",
+        career2: "/images/static/image-37.png",
+        career3: "/images/static/image-39.png",
+
         // Other
         projectplaceholder: "/images/static/workplaceholder.jpg",
         whatsapp: "/images/static/whatsapp-icon.png",

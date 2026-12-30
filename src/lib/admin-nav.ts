@@ -24,6 +24,8 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/blog", label: "Blogs", icon: "fileText", section: "Content Management", mobile: true },
   // { href: "/admin/story", label: "Stories", icon: "star", mobile: true },
   { href: "/admin/faq", label: "FAQs", icon: "info", mobile: true },
+  { href: "/admin/career-vacancy", label: "Career Vacancy", icon: "fileText", section: "Career Management", mobile: true },
+  { href: "/admin/career-leads", label: "Career Leads", icon: "users", mobile: true },
   // { href: "/admin/admins", label: "Staff & Admins", icon: "head", section: "Administration", mobile: true },
   // { href: "/admin/settings", label: "Settings", icon: "cog" },
 ];

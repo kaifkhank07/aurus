@@ -5,6 +5,7 @@ export const nav = {
     { label: "Residences", href: "/hostels" },
     { label: "Stories", href: "/real-stories" },
     { label: "Contact", href: "/contact" },
+    { label: "Careers", href: "/careers" },
   ],
   cta0: { label: "Managed Residences", href: "/managed-hostels" },
   cta: { label: "Enquire", href: "/contact" },
@@ -31,5 +32,6 @@ export const navmenu = {
     { label: "The Aurus Year", href: "/aurusyear" },
     { label: "Developers", href: "/developers" },
     { label: "Contact", href: "/contact" },
+    { label: "Careers", href: "/careers" },
   ],
 };
